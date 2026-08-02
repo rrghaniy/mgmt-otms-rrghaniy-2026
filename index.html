@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OTMS — Operation Task Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#16151a;
+    --steel:#2b2a30;
+    --steel-2:#2b2a30;
+    --steel-line:#45434d;
+    --off-white:#f4f2ec;
+    --silver:#9a9aa2;
+    --maroon:#7c1f2b;
+    --maroon-deep:#4A131C;
+    --maroon-bright:#9c2836;
+    --ok:#5C7A5C;
+    --warn:#B0602E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--black);color:var(--off-white);font-family:'Inter',sans-serif;height:100%;}
+  #app{min-height:100vh;display:flex;flex-direction:column;}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--steel-line);border-radius:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  /* ---------- LANG TOGGLE ---------- */
+  .lang-toggle{display:flex;border:1px solid var(--steel-line);border-radius:20px;overflow:hidden;}
+  .lang-toggle button{background:transparent;border:none;color:var(--silver);font-family:'Oswald',sans-serif;
+    font-size:11px;letter-spacing:1px;padding:6px 13px;cursor:pointer;}
+  .lang-toggle button.active{background:var(--maroon);color:#fff;}
+  .login-lang{position:absolute;top:16px;right:16px;}
+
+  /* ---------- LOGIN ---------- */
+  .login-wrap{flex:1;display:flex;align-items:center;justify-content:center;background:
+    radial-gradient(circle at 20% 15%, rgba(122,35,49,0.18), transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(176,141,87,0.10), transparent 40%),
+    var(--black);
+    padding:32px;position:relative;}
+  .plate{
+    width:400px;max-width:100%;background:var(--steel);
+    border:1px solid var(--steel-line);border-radius:10px;padding:36px 32px 30px;position:relative;
+  }
+  .rivet{position:absolute;width:8px;height:8px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #6b6b73, #232228);
+    box-shadow:0 1px 2px rgba(0,0,0,0.6);}
+  .rivet.tl{top:12px;left:12px;} .rivet.tr{top:12px;right:12px;}
+  .rivet.bl{bottom:12px;left:12px;} .rivet.br{bottom:12px;right:12px;}
+  .logo-login-wrap{display:flex;justify-content:center;margin-bottom:16px;}
+  .logo-login{max-width:230px;max-height:80px;width:auto;height:auto;}
+  .plate-eyebrow{text-align:center;font-family:'Oswald',sans-serif;font-size:10.5px;letter-spacing:3px;
+    color:var(--silver);text-transform:uppercase;margin-bottom:6px;}
+  .plate h1{text-align:center;font-family:'Oswald',sans-serif;font-size:21px;font-weight:600;letter-spacing:0.5px;
+    margin:0 0 4px;color:var(--off-white);}
+  .plate .sub{text-align:center;font-size:12.5px;color:var(--silver);margin-bottom:26px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--silver);
+    margin-bottom:6px;font-family:'Oswald',sans-serif;}
+  .field input{width:100%;padding:11px 12px;background:var(--black);border:1px solid var(--steel-line);
+    border-radius:5px;color:var(--off-white);font-size:14px;font-family:'Inter',sans-serif;}
+  .field input:focus{outline:none;border-color:var(--maroon-bright);}
+  .btn{width:100%;padding:13px;background:var(--maroon);border:none;border-radius:5px;color:var(--off-white);
+    font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;
+    cursor:pointer;transition:background 0.15s;}
+  .btn:hover{background:var(--maroon-bright);}
+  .btn.ghost{background:transparent;border:1px solid var(--steel-line);color:var(--silver);}
+  .btn.ghost:hover{border-color:var(--maroon-bright);color:var(--off-white);}
+  .btn.small{width:auto;padding:8px 16px;font-size:12px;}
+  .login-err{color:#D98C8C;font-size:12.5px;text-align:center;margin-top:12px;min-height:16px;}
+  .demo-box{margin-top:22px;border-top:1px dashed var(--steel-line);padding-top:14px;}
+  .demo-box summary{cursor:pointer;font-size:11px;color:var(--silver);letter-spacing:1px;text-transform:uppercase;
+    font-family:'Oswald',sans-serif;}
+  .demo-list{margin-top:10px;font-family:'Inter',sans-serif;font-size:11.5px;color:var(--silver);line-height:1.9;}
+  .demo-list b{color:var(--maroon-bright);}
+
+  /* ---------- SHELL / TOPBAR ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 26px;
+    background:var(--steel);border-bottom:1px solid var(--steel-line);}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .logo-top{height:34px;width:auto;max-width:180px;}
+  .brand-text{font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:0.5px;color:var(--silver);}
+  .brand-text small{display:block;font-family:'Oswald',sans-serif;font-size:9.5px;letter-spacing:2px;
+    color:var(--silver);text-transform:uppercase;margin-top:1px;}
+  .who{display:flex;align-items:center;gap:14px;}
+  .role-chip{font-family:'Oswald',sans-serif;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;
+    padding:5px 10px;border-radius:20px;border:1px solid var(--maroon-bright);color:var(--maroon-bright);}
+  .content{flex:1;padding:22px 26px;overflow:auto;}
+  h2.section-title{font-family:'Oswald',sans-serif;font-size:19px;font-weight:600;margin:0 0 4px;letter-spacing:0.3px;}
+  .section-sub{font-size:12.5px;color:var(--silver);margin:0 0 18px;}
+
+  /* ---------- CEO STAT CARDS ---------- */
+  .stat-row{display:flex;gap:16px;margin-bottom:26px;flex-wrap:wrap;}
+  .stat-card{flex:1;min-width:160px;background:var(--steel);border:1px solid var(--steel-line);border-radius:8px;
+    padding:18px 20px;position:relative;overflow:hidden;}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--maroon);}
+  .stat-card.ok::before{background:var(--ok);}
+  .stat-card.warn::before{background:var(--warn);}
+  .stat-num{font-family:'Oswald',sans-serif;font-size:36px;font-weight:700;line-height:1;}
+  .stat-label{font-size:11.5px;color:var(--silver);text-transform:uppercase;letter-spacing:1px;margin-top:8px;
+    font-family:'Oswald',sans-serif;}
+
+  /* ---------- BOARD (7-day) ---------- */
+  .board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;
+    height:calc(100vh - 205px);min-height:380px;}
+  .day-col{background:var(--steel);border:1px solid var(--steel-line);border-radius:8px;display:flex;flex-direction:column;
+    overflow:hidden;min-width:0;}
+  .day-head{padding:10px 10px 8px;border-bottom:1px solid var(--steel-line);text-align:center;background:var(--steel-2);}
+  .day-head .d-name{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:0.5px;text-transform:uppercase;}
+  .day-head .d-date{font-family:'Inter',sans-serif;font-size:10.5px;color:var(--maroon-bright);margin-top:1px;letter-spacing:0.5px;}
+  .day-head .d-count{font-family:'Inter',sans-serif;font-size:10px;color:var(--silver);margin-top:2px;}
+  .week-badge{font-family:'Oswald',sans-serif;font-size:10.5px;letter-spacing:1px;padding:5px 12px;border-radius:20px;
+    text-transform:uppercase;white-space:nowrap;}
+  .week-badge.badge-active{border:1px solid var(--ok);color:var(--ok);}
+  .week-badge.badge-closed{border:1px solid var(--silver);color:var(--silver);}
+  .staff-swatch{display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,0.25);}
+  .color-input{width:100%;height:44px;padding:3px;border:1px solid var(--steel-line);border-radius:5px;background:var(--black);cursor:pointer;}
+  .week-select{max-width:320px;}
+  .day-body{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:8px;}
+  .card{background:var(--black);border:1px solid var(--steel-line);border-radius:6px;padding:12px 10px 9px;font-size:12px;position:relative;overflow:hidden;}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--maroon);}
+  .card.done{opacity:0.55;}
+  .card-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;}
+  .tag{font-family:'Inter',sans-serif;font-size:9.5px;padding:2px 7px;border-radius:10px;color:#fff;
+    letter-spacing:0.3px;}
+  .card-title{line-height:1.4;color:var(--off-white);}
+  .card.done .card-title{text-decoration:line-through;color:var(--silver);}
+  .card-row{display:flex;align-items:center;justify-content:space-between;margin-top:7px;}
+  .card-check{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--silver);cursor:pointer;}
+  .card-check input{accent-color:var(--ok);width:14px;height:14px;cursor:pointer;}
+  .empty-col{padding:16px 6px;text-align:center;font-size:11px;color:var(--silver);font-family:'Inter',sans-serif;}
+  .card-order{font-family:'Inter',sans-serif;font-size:10px;color:var(--silver);margin-top:4px;}
+  .status-badge{display:block;text-align:center;margin-top:7px;padding:4px 6px;border-radius:5px;
+    font-family:'Oswald',sans-serif;font-size:9.5px;letter-spacing:0.4px;text-transform:uppercase;
+    line-height:1.3;word-break:break-word;}
+  .status-badge.is-done{background:var(--ok);color:#fff;}
+  .status-badge.is-pending{background:var(--maroon);color:#fff;}
+  .card-editable{cursor:pointer;transition:border-color 0.15s;}
+  .card-editable:hover{border-color:var(--maroon-bright);}
+  .card-edit-hint{position:absolute;top:8px;right:8px;font-size:10px;color:var(--silver);opacity:0.7;}
+
+  /* ---------- EDIT MODAL ---------- */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);display:flex;align-items:center;
+    justify-content:center;z-index:1000;padding:20px;}
+  .modal-box{background:var(--steel);border:1px solid var(--steel-line);border-radius:10px;max-width:780px;
+    width:100%;max-height:85vh;display:flex;position:relative;overflow:hidden;}
+  .modal-box::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--maroon);z-index:1;}
+  .modal-form-side{flex:1.2;padding:28px 24px 22px;overflow-y:auto;border-right:1px solid var(--steel-line);}
+  .modal-history-side{flex:1;padding:28px 20px 22px;overflow-y:auto;background:var(--black);}
+  .modal-close-btn{position:absolute;top:14px;right:16px;background:transparent;border:none;color:var(--silver);
+    font-size:22px;cursor:pointer;line-height:1;z-index:2;}
+  .modal-close-btn:hover{color:var(--off-white);}
+  .history-entry{border-bottom:1px solid var(--steel-line);padding:10px 0;font-size:12px;color:var(--off-white);}
+  .history-entry:last-child{border-bottom:none;}
+  .history-entry .h-meta{font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:0.5px;color:var(--maroon-bright);
+    text-transform:uppercase;margin-bottom:3px;}
+  .history-empty{color:var(--silver);font-size:12px;}
+  @media (max-width:640px){
+    .modal-box{flex-direction:column;max-height:90vh;}
+    .modal-form-side{border-right:none;border-bottom:1px solid var(--steel-line);}
+  }
+
+  /* ---------- FORMS ---------- */
+  .form-card{background:var(--steel);border:1px solid var(--steel-line);border-radius:8px;padding:24px 24px 22px;max-width:560px;
+    margin-bottom:24px;position:relative;overflow:hidden;}
+  .form-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--maroon);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  select{width:100%;padding:11px 12px;background:var(--black);border:1px solid var(--steel-line);border-radius:5px;
+    color:var(--off-white);font-size:14px;font-family:'Inter',sans-serif;}
+  .staff-picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+  .chip-check{display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--steel-line);border-radius:20px;
+    font-size:12.5px;cursor:pointer;background:var(--black);}
+  .chip-check input{accent-color:var(--maroon);}
+  .chip-check.active{border-color:var(--maroon-bright);}
+  .toast{margin-top:10px;font-size:12.5px;color:var(--ok);min-height:16px;font-family:'Inter',sans-serif;}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--steel-line);}
+  th{font-family:'Oswald',sans-serif;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;
+    color:var(--silver);}
+  .table-wrap{background:var(--steel);border:1px solid var(--steel-line);border-radius:8px;padding:6px 18px;max-width:760px;}
+
+  .report-card{background:var(--steel);border:1px solid var(--steel-line);
+    border-radius:6px;padding:16px 18px 14px;margin-bottom:12px;max-width:620px;position:relative;overflow:hidden;}
+  .report-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--maroon);}
+  .report-card .r-head{display:flex;justify-content:space-between;font-family:'Inter',sans-serif;
+    font-size:11px;color:var(--silver);margin-bottom:8px;}
+  .report-card ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.7;}
+  .tab-row{display:flex;gap:8px;margin-bottom:18px;}
+  .tab-btn{padding:8px 16px;border:1px solid var(--steel-line);background:var(--steel);color:var(--silver);
+    border-radius:20px;font-size:11.5px;cursor:pointer;font-family:'Oswald',sans-serif;letter-spacing:0.5px;text-transform:uppercase;}
+  .tab-btn.active{border-color:var(--maroon-bright);color:var(--maroon-bright);}
+  .hidden{display:none !important;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ================= LOGO ================= */
+const LOGO_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABJ0AAAD6CAYAAAALDja2AAAwX0lEQVR4nO3dd5xcVfnH8U9CEgKhSZXebIiACgoqiAVpgoL0HgjFAvpTegDBAoKABQERCMWKikgHBQFRmgUElKrSq/QWCAn7++NsYFl2k92Zc+9z5s7n/XrtK5TMPd9kktmZ557zPCN6enqQJEmSJEmSchoZHUCSJEmSJEnNY9FJkiRJkiRJ2Vl0kiRJkiRJUnYWnSRJkiRJkpSdRSdJkiRJkiRlZ9FJkiRJkiRJ2Vl0kiRJkiRJUnYWnSRJkiRJkpSdRSdJkiRJkiRlZ9FJkiRJkiRJ2Vl0kiRJkiRJUnYWnSRJkiRJkpSdRSdJkiRJkiRlZ9FJkiRJkiRJ2Vl0kiRJkiRJUnYWnSRJkiRJkpSdRSdJkiRJkiRlZ9FJkiRJkiRJ2Vl0kiRJkiRJUnYWnSRJkiRJkpSdRSdJkiRJkiRlZ9FJkiRJkiRJ2Vl0kiRJkiRJUnYWnSRJkiRJkpSdRSdJkiRJkiRlZ9FJkiRJkiRJ2Vl0kiRJkiRJUnYWnSRJkiRJkpSdRSdJkiRJkiRlZ9FJkiRJkiRJ2Vl0kiRJkiRJUnYWnSRJkiRJkpSdRSdJkiRJkiRlZ9FJkiRJkiRJ2Vl0kiRJkiRJUnYWnSRJkiRJkpSdRSdJkiRJkiRlZ9FJkiRJkiRJ2Vl0kiRJkiRJUnYWnSRJkiRJkpSdRSdJkiRJkiRlZ9FJkiRJkiRJ2Vl0kiRJkiRJUnYWnSRJkiRJkpSdRSdJkiRJkiRlZ9FJkiRJkiRJ2Vl0kiRJkiRJUnYWnSRJkiRJkpSdRSdJkiRJkiRlZ9FJkiRJkiRJ2Vl0kiRJkiRJUnYWnSRJkiRJkpSdRSdJkiRJkiRlZ9FJkiRJkiRJ2Vl0kiRJkiRJUnYWnSRJkiRJkpSdRSdJkiRJkiRlZ9FJkiRJkiRJ2Vl0kiRJkiRJUnajogNIktTPOGA+YJ7ef56r92ssMKb36+XerynAM8DTwAvAU8Djvf8uSZIkKZBFJ0lSlPmBJYB3A8sDiwGLAgsDCwBztnDNycD/er/uA+4HbgeuB/4DPNJuaEmSJElDM6Knpyc6g8ozDhgRHaIiLwGvAD29P3abkcDs0SEq0kPa9fIKrz3HKstCwEeA9/b5mrfG9Z8DbgKuA24GLgfurnH9XGYBZgvO8CIwNThDK6bvlIvSQ9qR142vT4sCi5N2KFZtFGnH479rWKtEke/jRgDPBq3drhGk19aI9iMjSH83XqxhnXEVrzEzL9Ha68D8VP/7MxwjSO8rOvH1fHbKarMzApiV9PtZ0nOsTCw6aSC3A3NHh6jI1N6vl0lHch4DngAeBO4EHgbuAv4JTAvKWKXlgT9Eh6hID+k5m37k6mnS8/sY8ADpw8fDvT/eHpSxG60MfBj4NLAi8KbYOK/zHOnv+jnA1cCVsXGGbDXg7OAM2wGXBGdoxf7AlwLXfxJYBXg+MEOUm4AVqOeGz0jSbsflSMWnbjIr8FdgwcAMd5Be9zvN7MCfSAXSCOcAu1W8xiLAX4g97XIQcFILjzse2IpUtCrF7cCa0SGGaTnS9++STjzNDhxFeo4fC86iCpT0h03leFt0gGA9pDdMd5N2QvyRtCuiCR8SxpJ2m3SzF0nP713A74GrgBtDEzXP0sBGwJbA+2OjzNAcpALOar3/fgOpmPMr4LagTEMxjvi/x60cfSzBgsT+3i1IWXeX6/IJUsEJ6vv1LwBsDvywpvVKMRJ4O7E7+hYCvgp8PTBDK0aS3gPPEbT+YjWsMYq4otp0re5wPhn4XM4gGSxEep35VXSQYdib+D8DAzkNC06N1Y1vfDRzT0UHCDaC9IZtHeBw4BpSUeJU4JN07oct6MzjMLmNJe24+TRwHPAPUrHhGGANLMa3Yz3SG69bgO9QdsFpIO8BvgbcCpwLbE3aNVCaOo4nzcyU6AAteiF4/SfozKMY7ZoQtO6OQetG6iH9OYt2CGlHRSfpIe1GjFLHscRXiH8v2OrxqetJ7y1Kc1B0gGF4M7BNdIgBfAm4NzqEqmPRSRqaZYHxwPnAv4AjgZUiAymrdwN7kI5XXQ/sBywVmKeTjAF2IvVJuhDYjFTY63QbAj8jFST3In5nkdSpFgA2CFr7faTXd9VvBDApOoQa55vEFgYH8i7iXuOGa09id0EO5DbSTWA1mEUnafgWJ30I/RvwGzqzb4EGtwLwLVL/kR+RdkXpjWYFvkgqwk6i83Y1DdVypCLzLaSjIgvHxpE6zubENi4eH7h2t/sAsHt0CDXKk6Sjm6XphN1Ob6L6nmGt2Jdm9tFVHxadpNaNAj5D6vl0FulojppjTmBX0vG7H1Lm+fco40nFpu8Db4mNUpt5SW8qbyLthGvCbi6pDjsHr78N/n2N9B38/qm8jiX15SzJ+4GPRYeYiV0pr0XIn0jtDNRwFp2kPDYG/g58j+ZO/utWI4DPkqac7RWcJdpHSW8QTiUdOe1G85N2wt2IOyikmXk/8cfb5icdl1WM0cAp0SHUOCXuoNs/OsAMTN+dXpr/iw6gelh0kvIZQWqEdz2waXAW5TcP6ZjVtXTfkcqFgBOBy4DVg7OU4m2k4tuFwCrBWaRSbRsdoNd20QG63NpYpFdeFwJ/iA7Rz1q8Ng23NNsCi0SH6OenpM9M6gIWnaT8lgF+TfqQPltwFuW3KulI5SHBOeqyCalJ+C7RQQq1HvBX0tQ7Sa+ZHdgqOkSv9Un9GBXnGFJTeSmXPaMDDGBidIBBlPZ7NQVPD3QVi05SdXYhfVjv1mNITXcwcDZpy3ITjQGOB84ElgzO0gm+ClwFvCM6iFSIT5GOtpVgFmDr6BBdbk7S9xQplxtJu2VKsiFpAElJPkV5mb4FPBIdQvWx6CRVawXScay1o4OoEp8GbgDeGR0ksw+Rfl2fiw7SYT4IXANsHx1EKkBpR9osOsXblPQBWMplIvBSdIh+DokO0E9pvaYeAo6IDqF6WXSSqjc/cDHlHDNQXsuReh2tGh0kk92Ay2leIa0u8wCnk47Xjo6NIoVZGvhEdIh+ViQVhhXrBGCO6BBqjPsor4CxKeXsel6D8vpMTQQmR4dQvSw6SfUYAfyc8u78Ko+FgCvo/A80x5M+EFgsad8uwJWU88ZTqtN2lPk6snN0ALEwadKvlMsRlHVUaySwd3SIXgdEB+jnZuC06BCqn0UnqV4/BjaKDqFKjAUuJR2p7DSjgQvwOF1uq2HjXHWnHaIDDGJjYK7oEGIC3TcFVtV5gfKOkI0nfnjBCsA6wRn62z06gGJYdJLqdyapZ46aZzbg98Ci0UGGYVHgatJ0J+W1G/Cn6BBSzdYkTXEt0TykXnyKdyrNHcSh+p1KaixeipHAl4Mz7BO8fn8XknaAqwtZdJLqNwtwDp1VmNDQvZm0a2hsdJAhWJbUj2qV6CANNInU10nqNrtGB5iJXaIDCEiFyUOjQ6hRvhIdoJ+dgQWD1l4G2DJo7YG8THnPj2pk0UmKMR9wdnQIVWYl4EfRIWZiWeCPwNuigzTQTdg7Rt1pAdIRtpKtgYMSSrEnsHJ0CDXGZcBF0SH6mBP4YtDaewCjgtYeyI+A26NDKI5FJynOKsCR0SFUme2BbaJDDGJRUuNzd9vl9xKwSXQIKcimpGPGpds6OoBeNSk6gBplr+gA/XyB+qc1zk3qm1aKZ4GvRodQLItOUqy9gNWjQ6gyPyRN6inJfKS7gYtFB2moHYF/R4eQgmwfHWCItiIddVe8lShvwpY61y3ASdEh+piH+oe0fIG0y6oU3wCejA6hWBadpHin0Rn9fzR8c1JWX5/Zgd/hkbqqHAP8IjqEFOS9pImNnWAZypvq1M2+DiwfHUKNMRF4PjpEH/sC42paayzwpZrWGor/At+PDqF4Fp2keMuS+hqomTYA1o0O0euX2D+jKtdR1hs9qW7bRgcYpu2iA+hVI/GYnfJ5DPhadIg+5gN2qmmtHYhrXj6QvYEp0SEUz6KTVIYDKeubhPI6FhgRnOFwUgFM+T0DfCY6hBRoDLB5dIhh+hTwpugQetWqpGNBUg5HAvdEh+hjb+pp7L1fDWsM1XXAWdEhVAaLTlIZxpIKT2qmZYlt6rgZaXu3qrEt8GB0CCnQBnTeYILZKXfYQ7c6nM77c6RylfS+Z3Gq3125ObBUxWsMh7u/9SqLTlI5dsHmzk02ERgdsO4ywKkB63aLQ4HzokNIwXaJDtCiHaMD6HXmAE6ODqHG+CVwbXSIPvam2l3ve1d47eH6GWmnkwRYdJJKMhb4YnQIVWZpYo6fnEV9DSy7zRW4Q1FaDPhEdIgWvRd4T3QIvc66uANN+ZTUM3U5YNOKrv0xYJWKrj1c0yjrmJ8KYNFJKssE0p0+NVPd/SoOI42jVn6PAZtEh5AKsC0wS3SINoyPDqA3OIHUfFlq19WU1VeoqhtV+1R03VYcBdwfHUJlsegklWVeUnNTNdMHgBVrWms1YP+a1upGmwNPRIeQgo2k84s2W+Bu0NLMARwXHUKNsQ8wNTpErxXJP9H43cA6ma/ZqsdJNzyl17HoJJVn++gAqlQdY7pHYl+MKu0HXB4dQirAR4G3R4do00J4s6dEWwCfjg6hRvgP8P3oEH0cnPl6Jd1g3I800Vd6HYtOUnnWApaIDqHKbEq1jSQh3dVbvuI16jaZNCHuLuB24A7SOOS6dxudBxxR85pSqbaNDpBJU34dTXMCqd+l1K6DgSejQ/RaDfhIpmstRUy/0IHcijc8NYhR0QGkAVwFXEwaZ5zDSNJW7SWAt5HG15f8Z38WYG2a+8J9LvAX8h1nGAXMRWrU/dbeH0u2FLAy8LeKrr8I8I2Krl2XR4BbgCtJb2Lu7/1vTwAvAlNIhbtZSc/9/KQx24sD7yO9oXsL+T+s3AdsnfmaUqeam+b0NVuH9PpxX3QQvc6bgWOAXaODqOM9Tyo8HRMdpNeBpGEk7dorwzVycRiSBlXyB291r/OBwyu8/oqkKQ9bkz6glmhNmlt0Oon0HFdhFlLfpE+Qnt+3VLROu9aiuqLTMXTma/ujwJmkQtPvgKeG8JiXgedIO6Bu6v1vJ/b++A7g46Tf6/VIBap29ACb9a4nKd1dnzM6RCazkHY7fSs6iN5gF9L49T9GB1HH+yHwedL7g2gfJ90gu7aNayxEGkBUgouBS6NDqFwer1OJZqv4+jcB3wPeT3qTeUfF67XiI8CY6BAVqXI63zTgz6S7WSsCXyI1NSxNVQ0fP0Dn7Tz4C/A50i7ELwC/ZGgFp5m5jdSIdmPSmOIDea0w1Yrdgesy5JKaoo7+dHVyF2O5TqO574lUn6nAvtEh+mg3yxco5/hpSTuuVCCLTipR1f1u+voZaaT86TWuORSLkT6EN1FdrzuTSbt+Vgb+VNOaQ7Ui1ewQ+HYF16zKrcBWwKqkvh1PV7jWXcChwHuALUmFruH4BXB87lBSB3sHsEZ0iMzeBXwwOoQGtBTpNVxq17mU855wI9JNsVbMTtq1VYITgX9Fh1DZLDpJqUfMeOCbwTn6WzU6QEPcQ9o59qvgHH3NSxpxm9PHgdUzX7MKU0h391YEzqh57VdIO6lWJTV0H8oRx9txoqTU307RASqyS3QADWov0o0DqV1fig7Qx0EtPm5HYL6cQVo0mdZ/DeoiFp2k1xwEHBsdoo8VowM0yCuk8cuXRAfp452Zr3dg5utV4ULSzrNvk7a5R/oNqafbHsDDg/ycl0h9nKKzSiUZS9ql2EQbA/NEh9CgJlHvbng10w3AT6ND9NoUWGaYj5mFcpp2f4PUk1OaIYtO0uvtAdwYHaLXktEBGmgr0gS0EiyV8VofIt/43arsA3wS+Gd0kH6OJRWfBtp1tRtwc71xpOKtTToC3kRzA5+JDqFBvQeYGB1CjbAXaZdOtNHA/sN8zGaU0YLjHuCo6BDqDBadpDfaLTpAryXwjl5uj1POjqBlM16r5AaOLwIbAEdGB5mB+0kFyQm89ib0ZMrr9SaVoOlH0EqZBqWBfRN4a3QIdbxHKKcP5k7A4sP4+QdUFWSY9iVNEZZmyqKT9EbXAZdFhwAWIfX+UV4nMfhxqjrl2imwJLBhpmvl9hCpf9IF0UGG6BRgTdJY5c8FZ5FKtDiwXnSIin2Q1FRc5TotOoAa4QhS8SnaSODLQ/y5n6CM16frSD0ypSGx6CQN7CfRAYA3kbb6K6+plHGWf37yjIDejXS+vzR3k4783RQbY9j+SpoIYx8n6Y22ov7Xm5eAnprX3Lrm9TQ8HySNi5faMZlydg3tCiw0hJ9XyvHSknfYq0AWnaSBXUr8h84xWHSqykXRAUhFp9nbvMYYYIcMWXJ7AlgHuCM6iKSstqt5veeA46j/CMfW+B65dEcyvCNJ0kAmUUbvxnHA7jP5OatSRv/O3wB/jg6hzuI3VGlg9wO3RYfAolNV7gBeCM4wGzBnm9f4BOkYZmnWw4KT1DSrU/+xjtuB71P/AIglgXVrXlPDMxtwYnQINUIpk+A+Tyo+DWbvuoLMRCk51EEsOkmD+290AGDW6AAN9ShwX3CGEbT//G6eI0hm44G/RIeQlN32AWve2/t1e8Dade/q0vCti0ch1b4rKGMH/LwM3k/ybZQxWfO7wF3RIdR5LDpJg3syOgAwNjpAQ00Bng7OMIr2ejrNSZoKV5If4sQ3qYnmADYJWHf6sZd/BKy9AbBAwLoanh/g0BW1b0/i22oAfIW0i2+g/x490foJ4ODgDOpQFp2kwZUwBnRUdIAGmxK8/gjae37Xoqw32rcDe0SHUG2i//60qoQPFZ1oU2Jeb67q/TGif8gcwJYB62p45gVOiA6hjncrabpxtIWBHfv9tzdTxs7LA4Bno0OoM1l0kgZXQsGnUz/YdYLo5/cV2itsfixXkEx2BKZFh1Bt6p4mlkun5o42IWDN53ntqO6VxHw/jPh1a/g2A9aPDqGO91XS6060ibz+M/oetD94pl23Y3FXbYj+0CWVbMHoAFh0qspY4o9NTKP1otMIyphgMt1pwDXRIVSr7wIP0llHgCcDy0WH6EDvAD4UsO7vgad6//lR0lTZugsLKwHvA/5a87oavpOAt5MmHkqteAw4FDgsOMeipJ1NpwNzMXifpzrtGR1Anc2ikzSwUaQ3L9GiJ6w11aLEj1p+hdaf37dR/xSpwbwA7BcdQrVbvvdLzbc9Mb1Ezun37+cSs5tlOyw6dYJFgKOAz0YHUUf7HrAbaYJlpL1JRaetgTcFZ7kMuCA4gzqcx+ukgb0VWDY6BK/d5VVeK9JeE+8cnqf1s/Fr5AzSpu8Cj0SHkFSJUcAOAes+D5zX77+dC7wUkGVr4o+2aGh2Az4cHUIdbTKp4BNtedLx3m2jgwBfjg6gzmfRSRpYCb0BpuA28apsHB0AeJz05qYVq+UM0oYXSHeWJTXT+qQdJHX7PWlSUl8PAZcHZJkP+FTAumrNKdEB1PF+Dfw9OgRwMvDB4Aw/Bm4KzqAGsOgkDWz76ACkHhb933SrffNSRtHpUVqfpFXK0brTcDee1GRRd9nPHOS//7LWFK/ZJmhdDd+ywLeiQ6jj7R4doFfE0ebpngf2CVxfDWLRSXqjjUnHr6LdDzwdHaKBvkIahR3t7hYftyBl9BvrAY6NDiGpMosCGwas+wxw8SD/7yJa3yHajnWBpQLWVWv2A1aJDqGOdi2DF7+7xeHYPkGZWHSSXm8kqYlgCR6MDtBAS1DOBI57Wnzc0sA8GXO06s/ArdEhJFVmS2KmE/6OwXf5PgL8ocYs043C3U5D9Ux0gF6TogOo4+1DGvrSje4HjogOoeaw6CS93gmkwkQJ7owO0EA/ppwR7/9u8XEl7HIC+G10AEmVijpa94uZ/P8zaknxRhadhuZ04AfRIUg71veNDqGOdhdwTHSIIBOBl6NDqDksOkmv+T9gl+gQfVwfHaBhjgXWjA7Rqwe4ucXHvjVnkDb8LjqApMqsArw7YN0ngEtn8nMuIubo+XLA6gHrdprJpB0irU5nzenrlDGJWJ3ra3Rf78rrgZ9Eh1CzWHSSkq+QRr+XogeLTjn9EPhCdIg+HgJuafGxJbyB/het55dUvqgbMBcx82LFE6TpdhF2DVq3kywMvAh8KToIMIY08EJq1VPAAdEharZXdAA1j0Undbu5gR8BR0cH6eeftH78Sq9ZgvQh5rPRQfq5mvSmvBUlHP+8JjqApMrMAWwetPZQG/eeXWWIGdiYNAFVM3cqcFl0CNLutNLeA6izHE/3tLw4H7g8OoSax6KTStTqGPnhGAPsRDriVOKdyyuiA1RoSg1rzEvq5XAzaepQadq5S79AthStuzE6gKTKfJqYYQWPM/Rju+cR07B6DmCjgHU7SU+ff54ATIsK0scxpGmMUqu+Eh2gJiXsUFQDWXRStxhFKkR8DDiMdHRtErB4ZKgZiJjOU5cRFVxzVmBB4FOkBqY3kUa9zlXBWu2aSuvP75ykDz3R3IUnNdeEoHXPI/UDGopngQsrzDIjOwat24nupoxm3qNJg2KkVp1Ps28IQ3r//N/oEGqmUdEBpAHsALyftBupHT2kwuoYYD5gMdJxutI9RFy/ijocBGxPKhS1oweYhTSNbkFgEWBcm9esw1W0/k19XuKLTi+RJrpIap53Ah8JWvucYf78s4EtK8gxM6uTJqPdFLB2Jzoa2BRYLTjHBsDWwM+Dc6hz7Qn8PTpERR4HvhodQs1l0UklWqb3q1udxdDv9naiFXq/utVP23jsnMQX1p4EHgzOIKkaW1LNbtSZeZzh32y5iHTELmJH61ZYdBqO7YE7okOQdnJcQMz0Q3W+6VPdtosOUoGv031T+lQjj9dJ5flhdABV5nHgjDYeP5a0uyvSM5QxCltSXiOAbYPWPgd4YZiPeYa4I3Zb4Xvo4bgTODA6BGm38InRIdTR9gdejg6R2d2kvmdSZfyGKZXlctI4ejXT6cBzbTy+3SOJOTwVHUBSJT4BLB209m9bfNxQp93ltiRlDqko2WGUMYRic2D96BDqWA+QeoY2yZejA6j5LDpJZTkkOoAq8yLw3TavMTpHkDY1+ein1M2iGmQ/BFzW4mMvIe0gjbBT0Lqdqof0Z6xnZj+xBieTjqtLrfgW6XWrCf5E6o8nVcqik1SOS4Aro0OoMscC97d5jRLerE+JDiApu/mADYPWvoDhH62b7hng4oxZhmN9YIGgtTvVDcC3o0MACwNHRYdQx5oMTIwOkcnu0QHUHSw6SeXYMzqAKvMUcGiG60Q0+O2vhN1WkvLakrghBb9o8/Ht9Mlrx2yk3k4anv2Bf0eHAHYFPhQdQh3rNODm6BBt+ikORFBNLDpJZfg+nf/NS4P7Enl6IZXQvLKEvlKS8poQtO69pOMd7biUuKMuHrEbvh5gfHSIXifjJG+1rpNvFjdpt5Y6gEUnKd7dlDHVRdX4HfDjTNd6KdN12jF3dABJWb0PeE/Q2ufTfjH9RdIRvQgrAasFrd3JrgK+Fx0CeAd5diGrO10CXBQdokVHA/dFh1D3sOgkxduC9iaaqVzPAjtkvN5kYGrG67VibmBscAZJ+eR8jRquX2e6zlmZrtOK7QLX7mR7kW66RduHVDyEMo6wq7N04uS3/5GaoUu1cUupFGt/4C/RIVSZbYFHMl7vOVLD3bkyXnO45iE1Yb0rMEMrlgf2AJ6vcc0RwBhSz5qralxXGqpxpH5OEe6h/aN10/0BeBh4c6brDceWwN603gy9W00DdiYdj4x2Gmm332QsPGl4bgdOJPUI6xT74+uVambRSYpzBnB4dAhV5hDg3MzXfJJUeIosOo0DlqQzi067Ba19DxadVKZPkybXRfgtqfCQwxTgHGL+js8LbAT8PGDtTvcHYBJxPcWmezfwBeA44JXYKOpA+5OKz5HvzYbqZuCU6BDqPh6vk2JcQ+yRBlXrp8DXKrjuM71f0ZaODtCCFwPX9o6iSrV94NrnZb7e2ZmvNxzbBK7d6b5C2qUW7XDSbqcHooOo4zxB5/QG+zKpmb9UK4tOUv1uB9Yj3ZlV81xAtT0+Hqvw2kP1rugAHcY3eCrRUsA6QWvfA1yR+ZqXkfc483CsCywRtHanewbYMToEMAdpml0n7FZReY4iva6V7CLS7kKpdhadpHr9C1gDeDo6iCpxIem4SpXur/j6Q/H+6ACS2ha5y+k35D/GNIW4huIjif397HQXU8bxxPeSjmJLw/UKsF90iJnoxKbnagiLTlJ9rgbWIk2NUPP8AvgU+XqUDObfFV9/KFYmpmGvpDxGEtdAHFI/pyr8pqLrDsVW+L66Hbvj+yN1tjOA66JDDOIE0kkLKYTfHKV6nAGsSRl9C5TfYcDWVF9wArijhjVmZjbgY9EhJLVsTWC5oLX/S7oJU4U/AfdWdO2ZeSdpJ7Na8ySp8CR1sj2jAwzgOeDg6BDqbhadpOp9lXQHdGp0EGX3EmnqzgE1rllC0Qngk9EBJLUscrz3b6luQtgU4PyKrj0UuwSu3QS/In+DealOVxF3zHcw3wAejQ6h7jYqOoDUYHeT3oBeGpxD1biaVHC6reZ1/0PqCTZ3zev2twEwJ/BscA7F+B5wLTA2OMdwvAhsS/qz283mJx0FjnJGxdf/BfD5itcYzEbAvKRpVmrNzqTvc3NEB5FatCepv+cs0UFIfUCPjg4hWXSS8nuB9KZ6InGTdFSdx4FjgW8Ss3vtMeAW4AMBa/c1F+lI4Y+CcyjGz4G/RodowZJYdNoMmD1o7X8B11e8xjXAncBbK15nIOOAz5CmoKk1jwJ7AKdGB5FadDfpxkwJR+3+j3paP0gz5PE6Kb9LSTtgLDg10/HAIcQel7wlcO2+vhgdQGEWig7QougdgiXYKXDtM6nuaN1004g93rJj4NpNcRppop3Uqb4OPBic4RpihytIr7LoJOW3JrBodAhVZqPoAFTXhHe43gmsGx1C0pCtDKwStPbLwCk1rXUKcXf3PwisELR2k+xM6psodaJnqL/9Qn/3BK8vvcrjdVJ+c5OmREQ2alV1VgA+Sxo/G+XPgWv3dyjekZY6xTbB6/+IVAwaU+EaU4DRQE+Fa8zMNsB+ges3wQOk40nHRgeRWjRr8Pqd1HNRDWfRSarGeOBw0mhoNc+BwOnA5KD1/w3cTBl3098LbIJbuKXSzQpsEbj+aLpnZ+QWwEGk3V1q3XGk38s1ooNIklrn8TqpGqPxLmeTLUpsX5RXgCsC1+/vaMqY0iJpcBsCi0SH6BJL0T0FtqrtiI2QJamjWXSSqjMBezs12URid4teGrh2f0sCX4sOIWmGxkcH6DI2FM/jP3gTT5I6mkUnqTojSb2d1EyLkBqdRrkMeCJw/f4mAitFh5A0oMWAtaNDdJn1gQWjQzTEUcD10SEkSa2x6CRVawfSLhA1035U2xB3Rp4DzgtaeyAjSH2dZosOIukNticd+1Z9ZgW2jQ7RIOOBqdEhJEnDZyNxlehe4FZg9mE+bmrv19OkkdBL5Y3VkjGkZqKRO2JKcztwFzBumI97mfT8vkBqKjpf5lytWJL03B4ftP4ZpMJmKZYFJgFbRweR9KoReNQryk7Ad6JDNMTNpGmp7iCXpA5j0UklOgn4ZpvXeDdwQ/tRsphA+vXcHZyjFBOBs9q8xk6k4kYJJgInkJp71+0S4CFg4YC1B7MVcCNwRHQQSQCsCbwlOkSXWh5YDbg2OkhDHAJsDiwXnEOSNAwer1OJcvy5/Aep500pJkYHKEiOKWc/AR7OcJ0cFgV2DVp7GnBK0NozcjiwXXQISYANxKP5WpjX+OgAkqThseikEuXagXdUpuvkMB5YJjpEIXL0FXkZODrDdXI5kLheRicDU4LWnpEfA1tEh5C63PzAJtEhutzmwBzRIRrkL8CR0SEkSUNn0UlNdhFpx1MJRuPI39xOoJzpbYuSjvxFuJuyGor3dQbelZYibYIFj2jzAxtFh2iYfYE7o0NIkobGopOa7tvRAfqYACwSHaJBngNOjA7Rx/7E9ckr+a7vqaQPCJLq5/S0MmwTHaBhevCGhiR1DItOarozKaeB90hSE0zlcyzwYnSIXosSN6XwOuCKoLWH4nDgdNI0R0n1WB5YPTqEAFgLWDo6RMNcTdzkWEnSMFh0UtO9TFlTtHYAlooO0SAPkJqKl2I/4gor7U58rNr2pA8JH44OInWJ8dEB9KpRpNdA5bUvcF90CEnSjFl0Ujc4DXgkOkSvMaSm08rnO9EB+liSuN1OfwCuDFp7qFYG/kg69jpXcBapyWYBto4OodfxqGN+z5FaF0iSCmbRSd3gReC46BB9TCAVJ5THbcBvo0P0sT9xr61fCVp3uPYGbgZ2rHHNV2pcS4q2HvYQLM1bgDWjQzTQJaRpqZKkQll0Urc4Hng6OkQfB0QHaJjDogP0sRiwa9Dafyf1MesESwCnAH8FdgHGVbze4xVfXyrJbtEBNKConbBN93ng4egQkqSBWXRSt3gcmBQdoo/xwDLRIRrkb8Bl0SH6OAiYLWjtLwLPB63dilVIUwhvJR27W5d0NCiX+YDN6JxdYFK7lgbWjg6hAX0GWCA6RAM9D3w2OoQkaWAWndRNvk85R2xGk5pOK59DowP0sQiwU9DaDwFfC1q7HYuTjt1dBNwB/JRUnP0oaVfU2Jk8fh5eO76yDamA9WfgFuBXwKYVZJZKtBlOiizV7KTCk/I7B/h1dAhJ0huNig4g1ehe4GfAdtFBeu0MHAI8GJyjKS4jHS9bOTpIr/2AHwFTA9Y+kjQpcfmAtXNYpvdrm95/fwZ4FHiS1KPtJWAE6XvYWGAOYG5gfmZenJKabnx0AM3QDqTvDcrvc8A6OKhCkoriTid1m6OjA/QxAjg4OkTDHBkdoI/FiJ2q06SJPnORdjG9D1gDWAv4OGlX06qk4tpiWHCSPgwsFx1CM/QBYMXoEA31OKm/kySpIBad1G1uBM6PDtHHjqT+G8rj16SjWaXYn3SUMsJ1wDeC1pYUY9voABoSn6fq/Iyy3udJUtez6KRu9M3oAH2MBiZGh2iQV4DvRofoY0lipxV9ldRkXVLzzYm9yzrFluQdmKDX2xmYHB1CkpRYdFI3ug64KjpEHzuTihPK4zTgsegQfUwk9sPFpqQ+SJKabRPgTdEhNCSLA+tFh2iwR4A9okNIkhKLTupWh0cH6MfdTvm8CHwvOkQf0b2d7gG2D1xfUj12iA6gYYncBdsNJpEGjEiSgll0Urc6H/hHdIg+7O2U13HAs9Eh+jgYmC1w/V8DhwWuL6la7yA11lfnWAdYNDpEw00gTTuVJAWy6KRuVlLvn9HAftEhGuQp4MToEH0sAuwUnOEA4JzgDJKqMZ40EVWdYyywRXSIhrsb2Cc6hCR1u1HRAaRAPwMOJR1/KsEE0o6Yh6ODNMR3SD0dxkQH6bUvcAIwLTDDpsA1wCqBGSTlNRrYLjjDjaRC/2g6o/jVQ3ot3pfY9wATSN+rVJ1jSH8//L4nSUEsOqmbTQOOppwdT7MABwFfiA7SEA+SCos7RgfptThpN8KkwAxTgfWBK0nHcSR1vnVJuykjHQ38JDhDK+YDDglc/53AhyhruEkTbQfcRCqKSpJq5vE6dbtTgMejQ/SxM7BEdIgGOTo6QD/Rk+wA/kf6kHpPcA5JeYwPXv8F4OLgDK36TXQAYNvoAF3gNtJNPUlSAItO6nbPAMdGh+hjDPZ2yulfwHnRIfpYhvjeTpAKTh8HHo0OIqktCwMbBme4nFTM7kT/JB0NjLQlMC44Qzc4grIGyEhS17DoJMEPSHdqS7Er5fSZaoLDowP0cwBl9Dz5D/B+UqNVSZ1pK+KPDJ0RvH67onc7zQNsHJyhW5Rw00eSuo5FJykdrzstOkQfswD7R4dokKuBP0eH6GNJyukzdQ/wEeD64BySWrN18PrPABcGZ2jXr6MD4BG7utxAGiAjSaqRRScpOQp4OTpEHxNIjaeVxzejA/RzMOVM1bsH+BhwSXQQScOyKrBycIaLgSeCM7TrNtLNiUhrkY5fq3oHAbdGh5CkbmLRSUruooy7ndPNShrlrDx+R+rdUYolgB2iQ/TxNLA2aeS58ps9OoAaqYSjQudEB8gkuvffLJT1PaHJekjT7CRJNbHoJL3mqOgA/ewKLBQdokEOiw7Qz/7ET7Lrbzdgr+gQDeSkQOU2DvhMcIZngQuCM+RyVnQA0hG7Evr9dYO/A9+JDiFJ3cKik/SaGyhr7PNo0jEs5fEr4M7oEH0sTTm9nfo6GvgocEd0kAZ4EtiesnZRqhk2AuYPznABaZdkE9wBXBucYRlSjz3V40Dgv9EhJKkbWHSSXu+I6AD97Iy9nXKZBnw/OkQ/EynzdfgK4EN0/lSqSH8G1gB+Eh1EjbRrdADgt9EBMjszOgDpe77qMRl/vyWpFiV+2JEiXUHadl2K0TjJLqdTSNMKS7E0ZfRlGchjpHHsuwFPxUbpKJNJRxTXAP4VnEXN9Hbgw8EZniX1ymuSc6MDABsDC0SH6CKXAydFh5CkprPoJL3RN6ID9LMrsFh0iIaYDBwXHaKfAymvt1NfJwIrAr+IDtIBfgWsRDqiKFVl2+gANOto3XR3AtcEZ5gN2CQ4Q7fZA3goOoQkNZlFJ+mNzqWsSWez4G6nnI4HXogO0ceSlD+16D5ga1IfmX+EJinTVcCngC0oq2+YmmcUsE10CJp79LaE4rqT1er1ErBLdAhJajKLTtIb9VDeVJMJuNspl0eAk6ND9HMI6Shl6c4BVgH2BB4OzlKCm0jHI1cnfuS6usPapGO5kR4FLg3OUJWzganBGT5I2jGp+lyA/fckqTIWnaSB/Zi0u6MUswL7RodokG+TioulWBwYHx1iiKaRirIrAN+iO/s9/YP0fL0bODUyiLpOCUfrfg88Hx2iIvcBf4oOQZp6qXrtTlk9HyWpMSw6SQObBvwgOkQ/uwILRYdoiAeAn0eH6Gc/yu7t1N9jpOl7KwGH9v57k00Fzgc2BN4DnE5ZhUs133zAp6ND0NyjddOVMMVuUzpj92uTPAN8NjqEJDWRRSdpcCcBT0aH6GMMcHB0iAb5dnSAfpahc3Y79XUvqRn6csAXgb/ExsnuTuAw0rHCDUmFJynCNsDswRkeoLlH66Y7B3gxOMMSwPrBGbrRmcBZ0SEkqWksOkmDewo4ITpEPzuT3oyqfTeR+jiU5EBgRHSIFj1G2h24KvAx4BQ6dyLQ3cAkYF3STq4DgBsjA0mUUZS+gNR4uckeAC6LDoHNraN8luYeH5WkEBadNJB5gtefL3j9vo6JDtDPaNKH4VbNmitIG+aMDtBHabudliLtqul0l5Oa369Amnj3S+CeyEAz0UMqQv6A1Kh5RVKB93fA5MBcg5ktOgAwLjpAi+YPXn8+WnvvNf1YZ7SzowPUpIQdjZ+kted8BPDmzFmGY+HAtXP4H3HH7BapYY1RvV+R3hS8fl2ibxIvGry+9KroFx2VaSdScSKiX8kI4O8B6w7mYWADUqPnEvq3jABe7v2xlTz/AT7X4mNzGEEZd5Cnu5LUmHdOynh+R5Le8DbF46SjKueQjgV9hLRzaG3gXcQVAJ4hHQu8GriO9JrTSTuZbiL+7/G1QWu3axJwA0P/vZv+WvvSMB4zIy8BL7TwuHtJhdxpGTK0airNP1o33c9p7XnKaTTwbAuPmwJsQVxx+j9B6+b0U9IRy7qL63fVsMajpEb1kRsPmnYMfzC7AQsGrn9v4NrS64zo6Snhc5YkqcvMQ5r+9h7SDq93kPpaLUHqX5bDZNKbrnuBO3p/vIU0fe7+TGtIkiRJGoRFJ0lSCUaRjhYsRDoasmTvP89H2oo/DpiDdHd2DGnXxVTSXf3nSbuXniXtFHuI1JflUeAR0o7FqfX9UiRJkiSBRSdJkiRJkiRVwEbikiRJkiRJys6ikyRJkiRJkrKz6CRJkiRJkqTsLDpJkiRJkiQpO4tOkiRJkiRJys6ikyRJkiRJkrKz6CRJkiRJkqTsLDpJkiRJkiQpO4tOkiRJkiRJys6ikyRJkiRJkrKz6CRJkiRJkqTsLDpJkiRJkiQpO4tOkiRJkiRJys6ikyRJkiRJkrKz6CRJkiRJkqTsLDpJkiRJkiQpO4tOkiRJkiRJys6ikyRJkiRJkrKz6CRJkiRJkqTsLDpJkiRJkiQpO4tOkiRJkiRJys6ikyRJkiRJkrKz6CRJkiRJkqTsLDpJkiRJkiQpO4tOkiRJkiRJys6ikyRJkiRJkrKz6CRJkiRJkqTsLDpJkiRJkiQpO4tOkiRJkiRJys6ikyRJkiRJkrKz6CRJkiRJkqTsLDpJkiRJkiQpO4tOkiRJkiRJys6ikyRJkiRJkrKz6CRJkiRJkqTsLDpJkiRJkiQpO4tOkiRJkiRJys6ikyRJkiRJkrKz6CRJkiRJkqTsLDpJkiRJkiQpO4tOkiRJkiRJys6ikyRJkiRJkrKz6CRJkiRJkqTsLDpJkiRJkiQpO4tOkiRJkiRJys6ikyRJkiRJkrKz6CRJkiRJkqTsLDpJkiRJkiQpO4tOkiRJkiRJys6ikyRJkiRJkrKz6CRJkiRJkqTsLDpJkiRJkiQpO4tOkiRJkiRJys6ikyRJkiRJkrKz6CRJkiRJkqTsLDpJkiRJkiQpu/8HSZWt+o5dxNUAAAAASUVORK5CYII=";
+/* ================= SUPABASE CONFIG ================= */
+const SUPABASE_URL = "https://etobhvhzwwdcqxfxvjpz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable__Pzg39wyH_n75QtuDUYGOA_JR_O2gPu";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ================= I18N ================= */
+let lang = 'ms';
+const TXT = {
+  ms: {
+    sysName:'Operation Task Management',
+    eyebrow:'Akses Sistem',
+    loginSub:'Log masuk untuk teruskan ke papan pemuka anda',
+    emailLabel:'Emel', password:'Kata Laluan', loginBtn:'Log Masuk',
+    loginErr:'Emel atau kata laluan salah. Sila cuba lagi.',
+    logout:'Log Keluar',
+    role:{ceo:'CEO / Owner', admin:'Admin', manager:'Manager', supervisor:'Supervisor', individual:'Pekerja Lapangan'},
+    ceoTitle:'Dashboard Eksekutif',
+    ceoSub:d=>`Ringkasan operasi untuk hari ini — ${d}`,
+    statTotal:'Jumlah Tugasan Hari Ini', statDone:'Siap', statNotDone:'Belum Siap',
+    boardTitle:'Papan Operasi (Minggu Semasa)',
+    boardViewOnly:'Paparan sahaja — hubungi supervisor untuk kemas kini status',
+    productFormTitle:'Data Masa Pembuatan Produk',
+    productFormSub:'Masukkan rekod masa pembuatan bagi setiap produk',
+    lblProduct:'Produk', lblDesign:'Reka Bentuk (Set BBQ sahaja)', lblMinutes:'Masa Pembuatan (minit)', lblDate:'Tarikh',
+    saveRecord:'Simpan Rekod', savedToast:'Rekod disimpan.',
+    thProduct:'Produk', thTime:'Masa', thDate:'Tarikh', thBy:'Oleh', noRecords:'Tiada rekod lagi',
+    tabAssign:'Key In & Assign Tugasan', tabBoard:'Papan Operasi (Real-Time)', tabReports:'Laporan Supervisor', tabClosed:'Papan Tertutup',
+    lblDay:'Hari', lblTask:'Tugasan', taskPlaceholder:'cth: Kimpal rangka drum BBQ',
+    lblOrderId:'ID Order (4 digit akhir)', orderIdPlaceholder:'cth: 4821',
+    assignTo:'Assign Kepada', submitTask:'Submit Tugasan',
+    assignErr:'Sila lengkapkan kesemua 4 ruangan: hari, tugasan, ID order (4 digit), dan staff.',
+    noStaffYet:'Belum ada staff didaftarkan. Sila daftar staff di panel Admin dahulu.',
+    noReports:'Belum ada laporan disubmit oleh supervisor.',
+    reportLabel:'Laporan', statusDone:'SIAP', statusNotDone:'BELUM SIAP',
+    supTitle:'Papan Operasi',
+    supSub:'Tandakan tugasan yang telah siap, kemudian submit untuk jana laporan formal kepada manager',
+    submitReport:'Submit Laporan Kepada Manager', reportSentToast:'Laporan formal telah dihantar kepada Manager.',
+    doneLabel:'Siap',
+    indivTitle:'Tugasan Saya',
+    indivSub:n=>`Papar tugasan yang di-assign kepada ${n} sahaja`,
+    doneCount:(a,b)=>`${a}/${b} siap`,
+    noTasks:'Tiada tugasan',
+    days:['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'],
+    locale:'ms-MY',
+    weekOf:r=>`Minggu ${r}`,
+    activeBadge:'AKTIF', closedBadge:'TERTUTUP',
+    noClosedWeeks:'Belum ada minggu yang ditutup lagi.',
+    selectWeek:'Pilih Minggu',
+    closedSub:'Papan operasi minggu-minggu lepas — ditutup automatik oleh server setiap Isnin, 00:00',
+    registerStaffTitle:'Daftar Staff (Label Papan)',
+    registerStaffSub:'Daftarkan staff dan tetapkan warna label mereka pada papan operasi',
+    lblStaffName:'Nama Staff', lblStaffColor:'Warna Label',
+    registerBtn:'Daftar / Kemaskini Staff', staffToast:'Staff berjaya didaftarkan / dikemaskini.',
+    thStaffName:'Nama', thStaffColor:'Warna', noStaff:'Belum ada staff didaftarkan.',
+    userListTitle:'Senarai Akaun', userListSub:'Urus akaun sedia ada — edit maklumat atau gantung akses',
+    thAccDisplay:'Nama Papar', thAccEmail:'Emel', thAccRole:'Jawatan', thAccStatus:'Status', thAccActions:'Tindakan',
+    statusActive:'Aktif', statusSuspended:'Digantung',
+    editBtn:'Edit', suspendBtn:'Gantung', unsuspendBtn:'Aktifkan Semula',
+    editUserModalTitle:'Edit Akaun',
+    confirmSuspend:'Anda pasti mahu gantung akaun ini? Pengguna tidak akan boleh log masuk selepas ini.',
+    confirmUnsuspend:'Aktifkan semula akaun ini?',
+    cannotSuspendSelf:'Anda tidak boleh gantung akaun sendiri.',
+    userUpdatedToast:'Akaun berjaya dikemaskini.',
+    userSuspendedToast:'Akaun telah digantung.', userUnsuspendedToast:'Akaun telah diaktifkan semula.',
+    noUsers:'Tiada akaun lagi.',
+    editTaskTitle:'Edit Tugasan', saveChanges:'Simpan Perubahan', cancelBtn:'Batal',
+    historyTitle:'Rekod Edit', noHistory:'Tiada rekod edit lagi.',
+    editedBy:n=>`oleh ${n}`,
+    orderLabel:'Order',
+    createAccountTitle:'Cipta Akaun Login Staff',
+    createAccountSub:'Cipta emel + kata laluan sementara untuk staff. Mereka wajib tukar kata laluan bila log masuk kali pertama.',
+    lblAccEmail:'Emel', lblAccPass:'Kata Laluan Sementara', lblAccRole:'Jawatan (Role)', lblAccDisplay:'Nama Papar',
+    lblAccStaffLink:'Kaitkan dengan Nama Staff (untuk role Pekerja Lapangan)',
+    createAccountBtn:'Cipta Akaun', accountCreatedToast:'Akaun berjaya dicipta.',
+    accPassHint:'Sekurang-kurangnya 8 aksara',
+    changePassTitle:'Tukar Kata Laluan',
+    changePassSub:'Ini kali pertama anda log masuk. Sila tetapkan kata laluan baru — hanya anda sahaja yang akan tahu kata laluan ini.',
+    lblNewPass:'Kata Laluan Baru', lblConfirmPass:'Sahkan Kata Laluan Baru',
+    changePassBtn:'Tetapkan & Teruskan', changePassErr:'Kata laluan mesti sekurang-kurangnya 8 aksara dan kedua-dua ruangan mesti sepadan.',
+    loadingText:'Memuatkan...'
+  },
+  en: {
+    sysName:'Operation Task Management',
+    eyebrow:'System Access',
+    loginSub:'Log in to continue to your dashboard',
+    emailLabel:'Email', password:'Password', loginBtn:'Log In',
+    loginErr:'Incorrect email or password. Please try again.',
+    logout:'Log Out',
+    role:{ceo:'CEO / Owner', admin:'Admin', manager:'Manager', supervisor:'Supervisor', individual:'Ground Worker'},
+    ceoTitle:'Executive Dashboard',
+    ceoSub:d=>`Operations summary for today — ${d}`,
+    statTotal:'Total Tasks Today', statDone:'Completed', statNotDone:'Not Completed',
+    boardTitle:'Operations Board (Current Week)',
+    boardViewOnly:'View only — contact supervisor to update status',
+    productFormTitle:'Product Manufacturing Time Data',
+    productFormSub:'Enter manufacturing time records for each product',
+    lblProduct:'Product', lblDesign:'Design (Set BBQ only)', lblMinutes:'Manufacturing Time (minutes)', lblDate:'Date',
+    saveRecord:'Save Record', savedToast:'Record saved.',
+    thProduct:'Product', thTime:'Time', thDate:'Date', thBy:'By', noRecords:'No records yet',
+    tabAssign:'Key In & Assign Task', tabBoard:'Operations Board (Real-Time)', tabReports:'Supervisor Reports', tabClosed:'Closed Board',
+    lblDay:'Day', lblTask:'Task', taskPlaceholder:'e.g. Weld BBQ drum frame',
+    lblOrderId:'Order ID (last 4 digits)', orderIdPlaceholder:'e.g. 4821',
+    assignTo:'Assign To', submitTask:'Submit Task',
+    assignErr:'Please fill in all 4 fields: day, task, 4-digit order ID, and staff.',
+    noStaffYet:'No staff registered yet. Please register staff in the Admin panel first.',
+    noReports:'No reports submitted by supervisor yet.',
+    reportLabel:'Report', statusDone:'DONE', statusNotDone:'NOT DONE',
+    supTitle:'Operations Board',
+    supSub:'Tick tasks that are completed, then submit to generate a formal report for the manager',
+    submitReport:'Submit Report to Manager', reportSentToast:'Formal report has been sent to Manager.',
+    doneLabel:'Done',
+    indivTitle:'My Tasks',
+    indivSub:n=>`Shows tasks assigned to ${n} only`,
+    doneCount:(a,b)=>`${a}/${b} done`,
+    noTasks:'No tasks',
+    days:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
+    locale:'en-MY',
+    weekOf:r=>`Week of ${r}`,
+    activeBadge:'ACTIVE', closedBadge:'CLOSED',
+    noClosedWeeks:'No closed weeks yet.',
+    selectWeek:'Select Week',
+    closedSub:'Past operations boards — automatically closed by the server every Monday at 00:00',
+    registerStaffTitle:'Register Staff (Board Tag)',
+    registerStaffSub:'Register staff and set their tag color on the operations board',
+    lblStaffName:'Staff Name', lblStaffColor:'Tag Color',
+    registerBtn:'Register / Update Staff', staffToast:'Staff registered / updated successfully.',
+    thStaffName:'Name', thStaffColor:'Color', noStaff:'No staff registered yet.',
+    userListTitle:'Account List', userListSub:'Manage existing accounts — edit details or suspend access',
+    thAccDisplay:'Display Name', thAccEmail:'Email', thAccRole:'Role', thAccStatus:'Status', thAccActions:'Actions',
+    statusActive:'Active', statusSuspended:'Suspended',
+    editBtn:'Edit', suspendBtn:'Suspend', unsuspendBtn:'Reactivate',
+    editUserModalTitle:'Edit Account',
+    confirmSuspend:'Are you sure you want to suspend this account? The user will not be able to log in afterwards.',
+    confirmUnsuspend:'Reactivate this account?',
+    cannotSuspendSelf:'You cannot suspend your own account.',
+    userUpdatedToast:'Account updated successfully.',
+    userSuspendedToast:'Account has been suspended.', userUnsuspendedToast:'Account has been reactivated.',
+    noUsers:'No accounts yet.',
+    editTaskTitle:'Edit Task', saveChanges:'Save Changes', cancelBtn:'Cancel',
+    historyTitle:'Edit History', noHistory:'No edit history yet.',
+    editedBy:n=>`by ${n}`,
+    orderLabel:'Order',
+    createAccountTitle:'Create Staff Login Account',
+    createAccountSub:'Create an email + temporary password for staff. They must change their password on first login.',
+    lblAccEmail:'Email', lblAccPass:'Temporary Password', lblAccRole:'Role', lblAccDisplay:'Display Name',
+    lblAccStaffLink:'Link to Staff Name (for Ground Worker role)',
+    createAccountBtn:'Create Account', accountCreatedToast:'Account created successfully.',
+    accPassHint:'At least 8 characters',
+    changePassTitle:'Change Password',
+    changePassSub:'This is your first login. Please set a new password — only you will know this password.',
+    lblNewPass:'New Password', lblConfirmPass:'Confirm New Password',
+    changePassBtn:'Set & Continue', changePassErr:'Password must be at least 8 characters and both fields must match.',
+    loadingText:'Loading...'
+  }
+};
+function t(key){ return TXT[lang][key]; }
+function dayLabel(idx){ return TXT[lang].days[idx]; }
+function loadLangLocal(){
+  try{ const v = localStorage.getItem('otms-lang'); if(v) lang = v; }catch(e){}
+}
+function saveLangLocal(){
+  try{ localStorage.setItem('otms-lang', lang); }catch(e){}
+}
+
+/* ================= DATE / WEEK HELPERS ================= */
+function pad2(n){ return String(n).padStart(2,'0'); }
+function dateForDay(weekStartISO, dayIdx){
+  const [y,mo,da] = weekStartISO.split('-').map(Number);
+  const d = new Date(y, mo-1, da);
+  d.setDate(d.getDate()+dayIdx);
+  return d;
+}
+function fmtDate(d){ return pad2(d.getDate())+'/'+pad2(d.getMonth()+1); }
+function fmtRange(weekStartISO){
+  return fmtDate(dateForDay(weekStartISO,0))+' – '+fmtDate(dateForDay(weekStartISO,6));
+}
+function todayDayIndex(){
+  const jsDay = new Date().getDay();
+  const map = [6,0,1,2,3,4,5];
+  return map[jsDay];
+}
+
+/* ================= APP STATE (in-memory cache, source of truth = Supabase) ================= */
+let session = null;          // {id, email, role, display_name, staff_name}
+let mustChangePassword = false;
+let currentWeek = null;      // {id, week_start, status}
+let staffList = [];          // [{id,name,color}]
+let tasksCache = [];         // mapped rows for currentWeek
+let productsCache = [];
+let mgActiveTab = 'assign';
+let editingTaskId = null;
+let realtimeChannel = null;
+
+const FALLBACK_PALETTE = ['#7A2331','#3E5C6E','#6E5C2E','#4B4E52','#5C4A6E','#2E6E5C','#8B5A2E'];
+function colorForStaff(name){
+  const found = staffList.find(s=>s.name===name);
+  if(found) return found.color;
+  let h=0; for(const c of name) h = (h*31 + c.charCodeAt(0)) % 997;
+  return FALLBACK_PALETTE[h % FALLBACK_PALETTE.length];
+}
+function textColorFor(hex){
+  const c = String(hex).replace('#','');
+  const r=parseInt(c.substr(0,2),16), g=parseInt(c.substr(2,2),16), b=parseInt(c.substr(4,2),16);
+  const lum = (0.299*r+0.587*g+0.114*b)/255;
+  return lum > 0.6 ? '#17140F' : '#ffffff';
+}
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function mapTaskRow(row){
+  return { id: row.id, day: row.day, title: row.title, orderId: row.order_id, staff: row.staff, done: row.done };
+}
+
+/* ================= SUPABASE DATA LAYER ================= */
+async function loadCoreData(){
+  const { data: weeks } = await sb.from('otms_weeks').select('*').eq('status','active').limit(1);
+  currentWeek = (weeks && weeks[0]) || null;
+  const { data: staff } = await sb.from('otms_staff').select('*').order('name');
+  staffList = staff || [];
+  await loadTasks();
+}
+async function loadTasks(){
+  if(!currentWeek){ tasksCache = []; return; }
+  const { data } = await sb.from('otms_tasks').select('*').eq('week_id', currentWeek.id).order('day');
+  tasksCache = (data || []).map(mapTaskRow);
+}
+async function loadProducts(){
+  const { data } = await sb.from('otms_products').select('*').order('created_at', { ascending:false });
+  productsCache = data || [];
+}
+async function fetchClosedWeeks(){
+  const { data } = await sb.from('otms_weeks').select('*').eq('status','closed').order('week_start', { ascending:false });
+  return data || [];
+}
+async function fetchTasksForWeek(weekId){
+  const { data } = await sb.from('otms_tasks').select('*').eq('week_id', weekId).order('day');
+  return (data || []).map(mapTaskRow);
+}
+async function fetchReports(){
+  if(!currentWeek) return [];
+  const { data } = await sb.from('otms_reports').select('*').eq('week_id', currentWeek.id).order('generated_at', { ascending:false });
+  return data || [];
+}
+async function fetchTaskHistory(taskId){
+  const { data } = await sb.from('otms_task_history').select('*').eq('task_id', taskId).order('changed_at', { ascending:false });
+  return data || [];
+}
+
+function subscribeRealtime(){
+  if(realtimeChannel) return;
+  realtimeChannel = sb.channel('otms-live')
+    .on('postgres_changes', { event:'*', schema:'public', table:'otms_tasks' }, ()=> softRefresh())
+    .on('postgres_changes', { event:'*', schema:'public', table:'otms_weeks' }, ()=> softRefresh(true))
+    .on('postgres_changes', { event:'*', schema:'public', table:'otms_staff' }, ()=> softRefresh())
+    .subscribe();
+}
+async function softRefresh(weekChanged){
+  if(!session) return;
+  if(editingTaskId) return; // don't disrupt an active edit popup
+  const active = document.activeElement;
+  if(active && ['INPUT','SELECT','TEXTAREA'].includes(active.tagName)) return; // don't disrupt typing
+  if(weekChanged){ await loadCoreData(); } else { await loadTasks(); const {data:staff}=await sb.from('otms_staff').select('*').order('name'); staffList = staff||[]; }
+  render();
+}
+
+/* ================= RENDER ROOT ================= */
+function render(){
+  const app = document.getElementById('app');
+  if(!session){ app.innerHTML = renderLogin(); attachLoginEvents(); return; }
+  if(mustChangePassword){ app.innerHTML = renderChangePassword(); attachChangePasswordEvents(); return; }
+  app.innerHTML = renderShell();
+  attachShellEvents();
+}
+function langToggleHtml(extraClass){
+  return `<div class="lang-toggle ${extraClass||''}">
+    <button data-setlang="ms" class="${lang==='ms'?'active':''}">BM</button>
+    <button data-setlang="en" class="${lang==='en'?'active':''}">EN</button>
+  </div>`;
+}
+function bindLangToggle(){
+  document.querySelectorAll('[data-setlang]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ lang = btn.dataset.setlang; saveLangLocal(); render(); });
+  });
+}
+
+/* ---------------- LOGIN VIEW ---------------- */
+function renderLogin(){
+  return `
+  <div class="login-wrap">
+    ${langToggleHtml('login-lang')}
+    <div class="plate">
+      <div class="rivet tl"></div><div class="rivet tr"></div><div class="rivet bl"></div><div class="rivet br"></div>
+      <div class="logo-login-wrap"><img class="logo-login" src="${LOGO_SRC}" alt="Company Logo"></div>
+      <div class="plate-eyebrow">${t('eyebrow')}</div>
+      <h1>${t('sysName')}</h1>
+      <div class="sub">${t('loginSub')}</div>
+      <form id="loginForm">
+        <div class="field"><label>${t('emailLabel')}</label><input type="email" id="loginEmail" autocomplete="username" required></div>
+        <div class="field"><label>${t('password')}</label><input type="password" id="loginPass" autocomplete="current-password" required></div>
+        <button type="submit" class="btn" id="loginSubmitBtn">${t('loginBtn')}</button>
+        <div class="login-err" id="loginErr"></div>
+      </form>
+    </div>
+  </div>`;
+}
+function attachLoginEvents(){
+  bindLangToggle();
+  document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPass').value;
+    const err = document.getElementById('loginErr');
+    const btn = document.getElementById('loginSubmitBtn');
+    btn.disabled = true; err.textContent = '';
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    btn.disabled = false;
+    if(error || !data.user){ err.textContent = t('loginErr'); return; }
+    await establishSession(data.user);
+  });
+}
+async function establishSession(user){
+  const { data: profile, error } = await sb.from('otms_profiles').select('*').eq('id', user.id).single();
+  if(error || !profile){ await sb.auth.signOut(); session = null; render(); return; }
+  session = { id: user.id, email: profile.email, role: profile.role, display_name: profile.display_name, staff_name: profile.staff_name };
+  mustChangePassword = !!profile.must_change_password;
+  mgActiveTab = 'assign';
+  if(mustChangePassword){ render(); return; }
+  await loadCoreData();
+  subscribeRealtime();
+  render();
+}
+
+/* ---------------- CHANGE PASSWORD VIEW (forced on first login) ---------------- */
+function renderChangePassword(){
+  return `
+  <div class="login-wrap">
+    ${langToggleHtml('login-lang')}
+    <div class="plate">
+      <div class="rivet tl"></div><div class="rivet tr"></div><div class="rivet bl"></div><div class="rivet br"></div>
+      <div class="logo-login-wrap"><img class="logo-login" src="${LOGO_SRC}" alt="Company Logo"></div>
+      <div class="plate-eyebrow">${t('eyebrow')}</div>
+      <h1>${t('changePassTitle')}</h1>
+      <div class="sub">${t('changePassSub')}</div>
+      <form id="changePassForm">
+        <div class="field"><label>${t('lblNewPass')}</label><input type="password" id="newPass1" minlength="8" required></div>
+        <div class="field"><label>${t('lblConfirmPass')}</label><input type="password" id="newPass2" minlength="8" required></div>
+        <button type="submit" class="btn" id="changePassBtn">${t('changePassBtn')}</button>
+        <div class="login-err" id="changePassErr"></div>
+      </form>
+    </div>
+  </div>`;
+}
+function attachChangePasswordEvents(){
+  bindLangToggle();
+  document.getElementById('changePassForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const p1 = document.getElementById('newPass1').value;
+    const p2 = document.getElementById('newPass2').value;
+    const errEl = document.getElementById('changePassErr');
+    if(p1.length < 8 || p1 !== p2){ errEl.textContent = t('changePassErr'); return; }
+    const btn = document.getElementById('changePassBtn');
+    btn.disabled = true;
+    const { error } = await sb.auth.updateUser({ password: p1 });
+    if(error){ btn.disabled = false; errEl.textContent = error.message; return; }
+    await sb.from('otms_profiles').update({ must_change_password: false }).eq('id', session.id);
+    mustChangePassword = false;
+    await loadCoreData();
+    subscribeRealtime();
+    render();
+  });
+}
+
+/* ---------------- SHELL ---------------- */
+function renderShell(){
+  const roleLabel = t('role')[session.role];
+  return `
+  <div class="topbar">
+    <div class="brand">
+      <img class="logo-top" src="${LOGO_SRC}" alt="Company Logo">
+      <div class="brand-text">${t('sysName')}<small>${session.display_name}</small></div>
+    </div>
+    <div class="who">
+      ${langToggleHtml('')}
+      <span class="role-chip">${roleLabel}</span>
+      <button class="btn ghost small" id="logoutBtn">${t('logout')}</button>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+  <div id="modalRoot"></div>`;
+}
+function attachShellEvents(){
+  bindLangToggle();
+  document.getElementById('logoutBtn').addEventListener('click', async ()=>{
+    await sb.auth.signOut();
+    if(realtimeChannel){ sb.removeChannel(realtimeChannel); realtimeChannel = null; }
+    session = null; editingTaskId = null; mgActiveTab = 'assign';
+    render();
+  });
+  const content = document.getElementById('content');
+  if(session.role==='ceo') content.innerHTML = renderCEO();
+  if(session.role==='admin') content.innerHTML = renderAdmin();
+  if(session.role==='manager') content.innerHTML = renderManager();
+  if(session.role==='supervisor') content.innerHTML = renderSupervisor();
+  if(session.role==='individual') content.innerHTML = renderIndividual();
+  bindRoleEvents();
+  if(session.role==='admin') loadProducts().then(()=>{ const t2=document.getElementById('admin-product-table-wrap'); if(t2) t2.outerHTML = renderProductTable(); });
+  if(session.role==='admin') refreshUserListPanel();
+  if(session.role==='ceo') loadProducts().then(()=>{});
+  if(session.role==='manager' && mgActiveTab==='reports') refreshReportsPanel();
+}
+
+/* ---------------- BOARD RENDERER (shared) ---------------- */
+function renderBoard({tasks, weekStart, checkable, viewOnlyStatus, filterStaff, editableByManager}={}){
+  const cols = [0,1,2,3,4,5,6].map(day=>{
+    let dayTasks = tasks.filter(tk=>tk.day===day);
+    if(filterStaff) dayTasks = dayTasks.filter(tk=>tk.staff.includes(filterStaff));
+    const doneCount = dayTasks.filter(tk=>tk.done).length;
+    const cardsHtml = dayTasks.length ? dayTasks.map(tk=>`
+      <div class="card ${tk.done?'done':''} ${editableByManager?'card-editable':''}" data-task="${tk.id}">
+        ${editableByManager ? `<span class="card-edit-hint">✎</span>` : ''}
+        <div class="card-tags">${tk.staff.map(s=>{
+          const bg = colorForStaff(s);
+          return `<span class="tag" style="background:${bg};color:${textColorFor(bg)}">${s}</span>`;
+        }).join('')}</div>
+        <div class="card-title">${escapeHtml(tk.title)}</div>
+        ${tk.orderId ? `<div class="card-order">${t('orderLabel')} #${escapeHtml(tk.orderId)}</div>` : ''}
+        ${checkable ? `
+        <div class="card-row">
+          <label class="card-check"><input type="checkbox" class="task-check" data-task="${tk.id}" ${tk.done?'checked':''}> ${t('doneLabel')}</label>
+        </div>` : (viewOnlyStatus ? `<div class="status-badge ${tk.done?'is-done':'is-pending'}">${tk.done? t('statusDone') : t('statusNotDone')}</div>` : '')}
+      </div>`).join('') : `<div class="empty-col">${t('noTasks')}</div>`;
+    return `
+      <div class="day-col">
+        <div class="day-head">
+          <div class="d-name">${dayLabel(day)}</div>
+          <div class="d-date">${fmtDate(dateForDay(weekStart, day))}</div>
+          <div class="d-count">${t('doneCount')(doneCount, dayTasks.length)}</div>
+        </div>
+        <div class="day-body">${cardsHtml}</div>
+      </div>`;
+  }).join('');
+  return `<div class="board">${cols}</div>`;
+}
+function weekBadgeHtml(weekStart, status){
+  const cls = status==='active' ? 'badge-active' : 'badge-closed';
+  const label = status==='active' ? t('activeBadge') : t('closedBadge');
+  return `<span class="week-badge ${cls}">${t('weekOf')(fmtRange(weekStart))} · ${label}</span>`;
+}
+function noWeekHtml(){
+  return `<p class="section-sub">${t('loadingText')}</p>`;
+}
+
+/* ---------------- CEO VIEW ---------------- */
+function renderCEO(){
+  if(!currentWeek) return noWeekHtml();
+  const today = todayDayIndex();
+  const todays = tasksCache.filter(tk=>tk.day===today);
+  const done = todays.filter(tk=>tk.done).length;
+  const notDone = todays.length - done;
+  return `
+    <h2 class="section-title">${t('ceoTitle')}</h2>
+    <p class="section-sub">${t('ceoSub')(dayLabel(today)+' ('+fmtDate(dateForDay(currentWeek.week_start, today))+')')}</p>
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-num">${todays.length}</div><div class="stat-label">${t('statTotal')}</div></div>
+      <div class="stat-card ok"><div class="stat-num">${done}</div><div class="stat-label">${t('statDone')}</div></div>
+      <div class="stat-card warn"><div class="stat-num">${notDone}</div><div class="stat-label">${t('statNotDone')}</div></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <h2 class="section-title">${t('boardTitle')}</h2>
+      ${weekBadgeHtml(currentWeek.week_start, currentWeek.status)}
+    </div>
+    <p class="section-sub">${t('boardViewOnly')}</p>
+    ${renderBoard({tasks:tasksCache, weekStart:currentWeek.week_start, viewOnlyStatus:true})}
+    <div style="height:26px"></div>
+    <h2 class="section-title">${t('productFormTitle')}</h2>
+    <p class="section-sub">${t('productFormSub')}</p>
+    ${renderProductForm('ceo')}
+  `;
+}
+
+/* ---------------- ADMIN VIEW ---------------- */
+function renderAdmin(){
+  return `
+    <h2 class="section-title">${t('createAccountTitle')}</h2>
+    <p class="section-sub">${t('createAccountSub')}</p>
+    ${renderCreateAccountForm()}
+    <div style="height:10px"></div>
+    <h2 class="section-title">${t('userListTitle')}</h2>
+    <p class="section-sub">${t('userListSub')}</p>
+    <div id="user-list-wrap"><p class="section-sub">${t('loadingText')}</p></div>
+    <div style="height:10px"></div>
+    <h2 class="section-title">${t('registerStaffTitle')}</h2>
+    <p class="section-sub">${t('registerStaffSub')}</p>
+    ${renderStaffForm()}
+    ${renderStaffTable()}
+    <div style="height:10px"></div>
+    <h2 class="section-title">${t('productFormTitle')}</h2>
+    <p class="section-sub">${t('productFormSub')}</p>
+    ${renderProductForm('admin')}
+    <div id="admin-product-table-wrap">${renderProductTable()}</div>
+  `;
+}
+function renderCreateAccountForm(){
+  return `
+  <div class="form-card">
+    <form id="createAccountForm">
+      <div class="grid2">
+        <div class="field"><label>${t('lblAccEmail')}</label><input type="email" id="accEmail" required></div>
+        <div class="field"><label>${t('lblAccPass')}</label><input type="text" id="accPass" minlength="8" required>
+          <div style="font-size:10.5px;color:var(--silver);margin-top:4px;">${t('accPassHint')}</div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>${t('lblAccDisplay')}</label><input type="text" id="accDisplay" required></div>
+        <div class="field"><label>${t('lblAccRole')}</label>
+          <select id="accRole">
+            <option value="ceo">CEO / Owner</option>
+            <option value="admin">Admin</option>
+            <option value="manager">Manager</option>
+            <option value="supervisor">Supervisor</option>
+            <option value="individual">${t('role').individual}</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" id="accStaffLinkWrap">
+        <label>${t('lblAccStaffLink')}</label>
+        <select id="accStaffLink">
+          <option value="">—</option>
+          ${staffList.map(s=>`<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('')}
+        </select>
+      </div>
+      <button type="submit" class="btn">${t('createAccountBtn')}</button>
+      <div class="toast" id="createAccountToast"></div>
+    </form>
+  </div>`;
+}
+function renderStaffForm(){
+  return `
+  <div class="form-card">
+    <form id="staffForm">
+      <div class="grid2">
+        <div class="field"><label>${t('lblStaffName')}</label><input type="text" id="staffName" required></div>
+        <div class="field"><label>${t('lblStaffColor')}</label><input type="color" class="color-input" id="staffColor" value="#7c1f2b"></div>
+      </div>
+      <button type="submit" class="btn">${t('registerBtn')}</button>
+      <div class="toast" id="staffToast"></div>
+    </form>
+  </div>`;
+}
+function renderStaffTable(){
+  const rows = staffList.map(s=>`
+    <tr><td><span class="staff-swatch" style="background:${s.color}"></span></td><td>${escapeHtml(s.name)}</td><td style="color:var(--silver);">${s.color}</td></tr>
+  `).join('');
+  return `
+  <div class="table-wrap" style="margin-bottom:24px;">
+    <table>
+      <thead><tr><th>${t('thStaffColor')}</th><th>${t('thStaffName')}</th><th>Hex</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="3" style="color:var(--silver)">${t('noStaff')}</td></tr>`}</tbody>
+    </table>
+  </div>`;
+}
+
+/* ---------------- ADMIN: USER LIST / EDIT / SUSPEND ---------------- */
+let profilesCache = [];
+async function fetchAllProfiles(){
+  const { data } = await sb.from('otms_profiles').select('*').order('role').order('display_name');
+  return data || [];
+}
+async function refreshUserListPanel(){
+  profilesCache = await fetchAllProfiles();
+  const wrap = document.getElementById('user-list-wrap');
+  if(!wrap) return;
+  wrap.innerHTML = renderUserListTable(profilesCache);
+  bindUserListEvents();
+}
+function renderUserListTable(profiles){
+  const rows = profiles.map(p=>`
+    <tr>
+      <td>${escapeHtml(p.display_name)}</td>
+      <td style="color:var(--silver);">${escapeHtml(p.email)}</td>
+      <td>${t('role')[p.role] || p.role}</td>
+      <td>${p.suspended ? `<span style="color:var(--maroon-bright)">${t('statusSuspended')}</span>` : `<span style="color:var(--ok)">${t('statusActive')}</span>`}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn ghost small edit-user-btn" data-uid="${p.id}" type="button">${t('editBtn')}</button>
+        <button class="btn ghost small suspend-user-btn" data-uid="${p.id}" data-suspended="${p.suspended ? '1':'0'}" type="button">${p.suspended ? t('unsuspendBtn') : t('suspendBtn')}</button>
+      </td>
+    </tr>`).join('');
+  return `
+  <div class="table-wrap" style="max-width:820px;margin-bottom:10px;">
+    <table>
+      <thead><tr><th>${t('thAccDisplay')}</th><th>${t('thAccEmail')}</th><th>${t('thAccRole')}</th><th>${t('thAccStatus')}</th><th>${t('thAccActions')}</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="5" style="color:var(--silver)">${t('noUsers')}</td></tr>`}</tbody>
+    </table>
+  </div>`;
+}
+function bindUserListEvents(){
+  document.querySelectorAll('.edit-user-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const p = profilesCache.find(x=>x.id===btn.dataset.uid);
+      if(p) openEditUserModal(p);
+    });
+  });
+  document.querySelectorAll('.suspend-user-btn').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const isSuspended = btn.dataset.suspended === '1';
+      const uid = btn.dataset.uid;
+      if(!isSuspended && uid === session.id){ alert(t('cannotSuspendSelf')); return; }
+      const confirmMsg = isSuspended ? t('confirmUnsuspend') : t('confirmSuspend');
+      if(!confirm(confirmMsg)) return;
+      const action = isSuspended ? 'unsuspend' : 'suspend';
+      const { data: { session: authSession } } = await sb.auth.getSession();
+      try{
+        const resp = await fetch(`${SUPABASE_URL}/functions/v1/admin-suspend-user`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authSession.access_token}`,
+            'apikey': SUPABASE_ANON_KEY
+          },
+          body: JSON.stringify({ user_id: uid, action })
+        });
+        const json = await resp.json();
+        if(!resp.ok){ alert(json.error || 'Error'); return; }
+        await refreshUserListPanel();
+      }catch(err){ alert(String(err)); }
+    });
+  });
+}
+function openEditUserModal(p){
+  const modalRoot = document.getElementById('modalRoot');
+  modalRoot.innerHTML = renderEditUserModal(p);
+  bindEditUserModalEvents(p);
+}
+function closeEditUserModal(){
+  const modalRoot = document.getElementById('modalRoot');
+  if(modalRoot) modalRoot.innerHTML = '';
+}
+function renderEditUserModal(p){
+  return `
+  <div class="modal-overlay" id="userModalOverlay">
+    <div class="modal-box" style="max-width:480px;">
+      <button class="modal-close-btn" id="userModalCloseBtn" type="button">&times;</button>
+      <div class="modal-form-side" style="border-right:none;">
+        <h2 class="section-title">${t('editUserModalTitle')}</h2>
+        <div class="field"><label>${t('lblAccDisplay')}</label><input type="text" id="editUserDisplay" value="${escapeHtml(p.display_name)}"></div>
+        <div class="field"><label>${t('lblAccRole')}</label>
+          <select id="editUserRole">
+            <option value="ceo" ${p.role==='ceo'?'selected':''}>CEO / Owner</option>
+            <option value="admin" ${p.role==='admin'?'selected':''}>Admin</option>
+            <option value="manager" ${p.role==='manager'?'selected':''}>Manager</option>
+            <option value="supervisor" ${p.role==='supervisor'?'selected':''}>Supervisor</option>
+            <option value="individual" ${p.role==='individual'?'selected':''}>${t('role').individual}</option>
+          </select>
+        </div>
+        <div class="field" id="editUserStaffLinkWrap">
+          <label>${t('lblAccStaffLink')}</label>
+          <select id="editUserStaffLink">
+            <option value="">—</option>
+            ${staffList.map(s=>`<option value="${escapeHtml(s.name)}" ${p.staff_name===s.name?'selected':''}>${escapeHtml(s.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px;">
+          <button class="btn" id="saveUserEditBtn" type="button" style="flex:1;">${t('saveChanges')}</button>
+          <button class="btn ghost" id="cancelUserEditBtn" type="button" style="flex:1;">${t('cancelBtn')}</button>
+        </div>
+        <div class="toast" id="editUserToast"></div>
+      </div>
+    </div>
+  </div>`;
+}
+function bindEditUserModalEvents(p){
+  document.getElementById('userModalCloseBtn').addEventListener('click', closeEditUserModal);
+  document.getElementById('cancelUserEditBtn').addEventListener('click', closeEditUserModal);
+  document.getElementById('userModalOverlay').addEventListener('click', (e)=>{ if(e.target.id==='userModalOverlay') closeEditUserModal(); });
+  const roleSel = document.getElementById('editUserRole');
+  const staffLinkWrap = document.getElementById('editUserStaffLinkWrap');
+  const toggleLink = ()=>{ staffLinkWrap.style.display = roleSel.value==='individual' ? '' : 'none'; };
+  roleSel.addEventListener('change', toggleLink); toggleLink();
+  document.getElementById('saveUserEditBtn').addEventListener('click', async ()=>{
+    const display_name = document.getElementById('editUserDisplay').value.trim();
+    const role = roleSel.value;
+    const staff_name = role==='individual' ? document.getElementById('editUserStaffLink').value : null;
+    if(!display_name){ document.getElementById('editUserToast').textContent = t('assignErr'); return; }
+    const { error } = await sb.from('otms_profiles').update({ display_name, role, staff_name }).eq('id', p.id);
+    if(error){ document.getElementById('editUserToast').textContent = error.message; return; }
+    closeEditUserModal();
+    await refreshUserListPanel();
+  });
+}
+
+function renderProductForm(prefix){
+  return `
+  <div class="form-card">
+    <form id="${prefix}-productForm">
+      <div class="grid2">
+        <div class="field">
+          <label>${t('lblProduct')}</label>
+          <select id="${prefix}-product">
+            ${['Set BBQ','Set BBQ Custom','Aksesori Custom','Penutup Longkang','Kuali Burger'].map(p=>`<option value="${p}">${p}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field" id="${prefix}-designWrap">
+          <label>${t('lblDesign')}</label>
+          <select id="${prefix}-design">
+            <option value="Basic Design">Basic Design</option>
+            <option value="Premium Design">Premium Design</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>${t('lblMinutes')}</label><input type="number" min="1" id="${prefix}-minutes" required></div>
+        <div class="field"><label>${t('lblDate')}</label><input type="date" id="${prefix}-date" required></div>
+      </div>
+      <button type="submit" class="btn">${t('saveRecord')}</button>
+      <div class="toast" id="${prefix}-toast"></div>
+    </form>
+  </div>`;
+}
+function renderProductTable(){
+  const rows = productsCache.map(p=>`
+    <tr><td>${p.product}${p.design?' — '+p.design:''}</td><td>${p.minutes} min</td><td>${p.entry_date}</td><td>${escapeHtml(p.entered_by_name)}</td></tr>
+  `).join('');
+  return `
+  <div class="table-wrap" id="admin-product-table-wrap">
+    <table>
+      <thead><tr><th>${t('thProduct')}</th><th>${t('thTime')}</th><th>${t('thDate')}</th><th>${t('thBy')}</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="4" style="color:var(--silver)">${t('noRecords')}</td></tr>`}</tbody>
+    </table>
+  </div>`;
+}
+
+/* ---------------- MANAGER VIEW ---------------- */
+function renderManager(){
+  if(!currentWeek) return noWeekHtml();
+  const week = currentWeek;
+  return `
+    <div class="tab-row">
+      <button class="tab-btn ${mgActiveTab==='assign'?'active':''}" data-mgtab="assign">${t('tabAssign')}</button>
+      <button class="tab-btn ${mgActiveTab==='board'?'active':''}" data-mgtab="board">${t('tabBoard')}</button>
+      <button class="tab-btn ${mgActiveTab==='reports'?'active':''}" data-mgtab="reports">${t('tabReports')}</button>
+      <button class="tab-btn ${mgActiveTab==='closed'?'active':''}" data-mgtab="closed">${t('tabClosed')}</button>
+    </div>
+    <div id="mg-assign" class="${mgActiveTab==='assign'?'':'hidden'}">
+      <div class="form-card">
+        <form id="assignForm">
+          <div class="grid2">
+            <div class="field"><label>${t('lblDay')}</label>
+              <select id="assignDay">${[0,1,2,3,4,5,6].map(d=>`<option value="${d}">${dayLabel(d)} (${fmtDate(dateForDay(week.week_start,d))})</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>${t('lblOrderId')}</label><input type="text" id="assignOrderId" maxlength="4" inputmode="numeric" placeholder="${t('orderIdPlaceholder')}" required></div>
+          </div>
+          <div class="field"><label>${t('lblTask')}</label><input type="text" id="assignTitle" placeholder="${t('taskPlaceholder')}" required></div>
+          <div class="field">
+            <label>${t('assignTo')}</label>
+            <div class="staff-picker">
+              ${staffList.length ? staffList.map(s=>`<label class="chip-check" style="border-left:4px solid ${s.color}"><input type="checkbox" class="staffChk" value="${escapeHtml(s.name)}"> ${escapeHtml(s.name)}</label>`).join('') : `<span class="section-sub">${t('noStaffYet')}</span>`}
+            </div>
+          </div>
+          <button type="submit" class="btn">${t('submitTask')}</button>
+          <div class="toast" id="assignToast"></div>
+        </form>
+      </div>
+    </div>
+    <div id="mg-board" class="${mgActiveTab==='board'?'':'hidden'}">
+      <div style="margin-bottom:14px;">${weekBadgeHtml(week.week_start, week.status)}</div>
+      ${renderBoard({tasks:tasksCache, weekStart:week.week_start, viewOnlyStatus:true, editableByManager:true})}
+    </div>
+    <div id="mg-reports" class="${mgActiveTab==='reports'?'':'hidden'}"><p class="section-sub">${t('loadingText')}</p></div>
+    <div id="mg-closed" class="${mgActiveTab==='closed'?'':'hidden'}">
+      <p class="section-sub">${t('closedSub')}</p>
+      <div id="mg-closed-inner"><p class="section-sub">${t('loadingText')}</p></div>
+    </div>
+  `;
+}
+async function refreshReportsPanel(){
+  const reports = await fetchReports();
+  const el = document.getElementById('mg-reports');
+  if(!el) return;
+  if(!reports.length){ el.innerHTML = `<p class="section-sub">${t('noReports')}</p>`; return; }
+  el.innerHTML = reports.map(r=>`
+    <div class="report-card">
+      <div class="r-head"><span>${t('reportLabel')} #${r.id.slice(0,6).toUpperCase()}</span><span>${new Date(r.generated_at).toLocaleString(t('locale'))}</span></div>
+      <ul>${r.items.map(i=>`<li>[${dayLabel(i.day)}] ${escapeHtml(i.title)} — ${i.staff.join(', ')} — <b>${i.done?t('statusDone'):t('statusNotDone')}</b></li>`).join('')}</ul>
+    </div>`).join('');
+}
+async function refreshClosedBoardPanel(){
+  const inner = document.getElementById('mg-closed-inner');
+  if(!inner) return;
+  const closed = await fetchClosedWeeks();
+  if(!closed.length){ inner.innerHTML = `<p class="section-sub">${t('noClosedWeeks')}</p>`; return; }
+  const options = closed.map(w=>`<option value="${w.id}">${fmtRange(w.week_start)}</option>`).join('');
+  inner.innerHTML = `
+    <div class="field week-select">
+      <label>${t('selectWeek')}</label>
+      <select id="closedWeekSelect">${options}</select>
+    </div>
+    <div id="closedWeekBoard"><p class="section-sub">${t('loadingText')}</p></div>
+  `;
+  const sel = document.getElementById('closedWeekSelect');
+  const renderSelected = async ()=>{
+    const w = closed.find(x=>x.id===sel.value);
+    const target = document.getElementById('closedWeekBoard');
+    if(!w || !target) return;
+    const wtasks = await fetchTasksForWeek(w.id);
+    target.innerHTML = renderBoard({tasks:wtasks, weekStart:w.week_start, viewOnlyStatus:true});
+  };
+  sel.addEventListener('change', renderSelected);
+  renderSelected();
+}
+
+/* ---------------- SUPERVISOR VIEW ---------------- */
+function renderSupervisor(){
+  if(!currentWeek) return noWeekHtml();
+  const week = currentWeek;
+  return `
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <h2 class="section-title">${t('supTitle')}</h2>
+      ${weekBadgeHtml(week.week_start, week.status)}
+    </div>
+    <p class="section-sub">${t('supSub')}</p>
+    ${renderBoard({tasks:tasksCache, weekStart:week.week_start, checkable:true})}
+    <div style="margin-top:16px;display:flex;align-items:center;gap:14px;">
+      <button class="btn small" id="submitReportBtn" style="width:auto;">${t('submitReport')}</button>
+      <span class="toast" id="supToast"></span>
+    </div>
+  `;
+}
+
+/* ---------------- INDIVIDUAL VIEW ---------------- */
+function renderIndividual(){
+  if(!currentWeek) return noWeekHtml();
+  return `
+    <h2 class="section-title">${t('indivTitle')}</h2>
+    <p class="section-sub">${t('indivSub')(session.staff_name || session.display_name)}</p>
+    ${renderBoard({tasks:tasksCache, weekStart:currentWeek.week_start, viewOnlyStatus:true, filterStaff:session.staff_name})}
+  `;
+}
+
+/* ================= EVENT BINDING ================= */
+function bindRoleEvents(){
+  // Admin: create login account
+  const createAccountForm = document.getElementById('createAccountForm');
+  if(createAccountForm){
+    const roleSel = document.getElementById('accRole');
+    const staffLinkWrap = document.getElementById('accStaffLinkWrap');
+    const toggleLink = ()=>{ staffLinkWrap.style.display = roleSel.value==='individual' ? '' : 'none'; };
+    roleSel.addEventListener('change', toggleLink); toggleLink();
+    createAccountForm.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const email = document.getElementById('accEmail').value.trim();
+      const password = document.getElementById('accPass').value;
+      const display_name = document.getElementById('accDisplay').value.trim();
+      const role = roleSel.value;
+      const staff_name = role==='individual' ? document.getElementById('accStaffLink').value : null;
+      const toastEl = document.getElementById('createAccountToast');
+      if(!email || password.length < 8 || !display_name){ toastEl.textContent = t('changePassErr'); return; }
+      const { data: { session: authSession } } = await sb.auth.getSession();
+      try{
+        const resp = await fetch(`${SUPABASE_URL}/functions/v1/admin-create-user`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authSession.access_token}`,
+            'apikey': SUPABASE_ANON_KEY
+          },
+          body: JSON.stringify({ email, password, role, display_name, staff_name, staff_color: colorForStaff(staff_name||'') })
+        });
+        const json = await resp.json();
+        if(!resp.ok){ toastEl.textContent = json.error || 'Error'; return; }
+        toastEl.textContent = t('accountCreatedToast');
+        createAccountForm.reset();
+      }catch(err){ toastEl.textContent = String(err); }
+    });
+  }
+
+  // Admin: staff color registration
+  const staffForm = document.getElementById('staffForm');
+  if(staffForm){
+    staffForm.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const name = document.getElementById('staffName').value.trim();
+      const color = document.getElementById('staffColor').value;
+      if(!name) return;
+      const { error } = await sb.from('otms_staff').upsert({ name, color }, { onConflict: 'name' });
+      const toastEl = document.getElementById('staffToast');
+      if(error){ toastEl.textContent = error.message; return; }
+      const { data: staff } = await sb.from('otms_staff').select('*').order('name');
+      staffList = staff || [];
+      staffForm.reset();
+      document.getElementById('staffColor').value = '#7c1f2b';
+      toastEl.textContent = t('staffToast');
+      attachShellEvents();
+    });
+  }
+
+  // Product form (admin + ceo)
+  ['admin','ceo'].forEach(prefix=>{
+    const form = document.getElementById(prefix+'-productForm');
+    if(!form) return;
+    const productSel = document.getElementById(prefix+'-product');
+    const designWrap = document.getElementById(prefix+'-designWrap');
+    const toggleDesign = ()=>{ designWrap.style.display = productSel.value==='Set BBQ' ? '' : 'none'; };
+    productSel.addEventListener('change', toggleDesign); toggleDesign();
+    document.getElementById(prefix+'-date').valueAsDate = new Date();
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const product = productSel.value;
+      const design = product==='Set BBQ' ? document.getElementById(prefix+'-design').value : null;
+      const minutes = parseInt(document.getElementById(prefix+'-minutes').value, 10);
+      const date = document.getElementById(prefix+'-date').value;
+      const { error } = await sb.from('otms_products').insert({
+        product, design, minutes, entry_date: date, entered_by: session.id, entered_by_name: session.display_name
+      });
+      const toast = document.getElementById(prefix+'-toast');
+      if(error){ toast.textContent = error.message; return; }
+      toast.textContent = t('savedToast');
+      await loadProducts();
+      const wrap = document.getElementById('admin-product-table-wrap');
+      if(wrap) wrap.outerHTML = renderProductTable();
+      form.reset();
+      document.getElementById(prefix+'-date').valueAsDate = new Date();
+    });
+  });
+
+  // Supervisor: checkbox toggles + submit report
+  document.querySelectorAll('.task-check').forEach(chk=>{
+    chk.addEventListener('change', async ()=>{
+      const { error } = await sb.from('otms_tasks').update({ done: chk.checked, updated_at: new Date().toISOString() }).eq('id', chk.dataset.task);
+      if(!error){ await loadTasks(); attachShellEvents(); }
+    });
+  });
+  const submitReportBtn = document.getElementById('submitReportBtn');
+  if(submitReportBtn){
+    submitReportBtn.addEventListener('click', async ()=>{
+      const items = tasksCache.map(tk=>({ day: tk.day, title: tk.title, staff: tk.staff, done: tk.done, order_id: tk.orderId }));
+      const { error } = await sb.from('otms_reports').insert({ week_id: currentWeek.id, generated_by: session.id, items });
+      document.getElementById('supToast').textContent = error ? error.message : t('reportSentToast');
+    });
+  }
+
+  // Manager: tabs
+  document.querySelectorAll('[data-mgtab]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      mgActiveTab = btn.dataset.mgtab;
+      document.querySelectorAll('[data-mgtab]').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      ['assign','board','reports','closed'].forEach(k=>{
+        document.getElementById('mg-'+k).classList.toggle('hidden', 'mg-'+k !== 'mg-'+btn.dataset.mgtab);
+      });
+      if(btn.dataset.mgtab==='reports') refreshReportsPanel();
+      if(btn.dataset.mgtab==='closed') refreshClosedBoardPanel();
+    });
+  });
+  document.querySelectorAll('.staffChk').forEach(chk=>{
+    chk.addEventListener('change', ()=> chk.closest('.chip-check').classList.toggle('active', chk.checked));
+  });
+  const assignForm = document.getElementById('assignForm');
+  if(assignForm){
+    assignForm.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const day = parseInt(document.getElementById('assignDay').value, 10);
+      const orderId = document.getElementById('assignOrderId').value.trim();
+      const title = document.getElementById('assignTitle').value.trim();
+      const staff = [...document.querySelectorAll('.staffChk:checked')].map(c=>c.value);
+      if(!title || !/^\d{4}$/.test(orderId) || staff.length===0){
+        document.getElementById('assignToast').textContent = t('assignErr');
+        return;
+      }
+      const { error } = await sb.from('otms_tasks').insert({
+        week_id: currentWeek.id, day, order_id: orderId, title, staff, created_by: session.id
+      });
+      const toastEl = document.getElementById('assignToast');
+      if(error){ toastEl.textContent = error.message; return; }
+      assignForm.reset();
+      document.querySelectorAll('.chip-check').forEach(c=>c.classList.remove('active'));
+      toastEl.textContent = t('savedToast');
+      await loadTasks();
+      const mgBoard = document.getElementById('mg-board');
+      if(mgBoard){
+        mgBoard.innerHTML = `<div style="margin-bottom:14px;">${weekBadgeHtml(currentWeek.week_start, currentWeek.status)}</div>${renderBoard({tasks:tasksCache, weekStart:currentWeek.week_start, viewOnlyStatus:true, editableByManager:true})}`;
+        bindManagerBoardCards();
+      }
+    });
+  }
+  bindManagerBoardCards();
+}
+
+/* ================= MANAGER EDIT MODAL ================= */
+function bindManagerBoardCards(){
+  document.querySelectorAll('#mg-board .card-editable').forEach(card=>{
+    card.addEventListener('click', ()=>{ openEditModal(card.dataset.task); });
+  });
+}
+async function openEditModal(taskId){
+  const tk = tasksCache.find(x=>x.id===taskId);
+  if(!tk) return;
+  editingTaskId = taskId;
+  const modalRoot = document.getElementById('modalRoot');
+  modalRoot.innerHTML = renderEditModal(tk, currentWeek, [], true);
+  bindEditModalEvents(tk);
+  const history = await fetchTaskHistory(taskId);
+  const wrap = document.getElementById('historyListWrap');
+  if(wrap) wrap.innerHTML = renderHistoryList(history);
+}
+function closeEditModal(){
+  editingTaskId = null;
+  const modalRoot = document.getElementById('modalRoot');
+  if(modalRoot) modalRoot.innerHTML = '';
+}
+function renderEditModal(tk, week, history, loadingHistory){
+  return `
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+      <button class="modal-close-btn" id="modalCloseBtn" type="button">&times;</button>
+      <div class="modal-form-side">
+        <h2 class="section-title">${t('editTaskTitle')}</h2>
+        <div class="grid2">
+          <div class="field"><label>${t('lblDay')}</label>
+            <select id="editDay">${[0,1,2,3,4,5,6].map(d=>`<option value="${d}" ${d===tk.day?'selected':''}>${dayLabel(d)} (${fmtDate(dateForDay(week.week_start,d))})</option>`).join('')}</select>
+          </div>
+          <div class="field"><label>${t('lblOrderId')}</label><input type="text" id="editOrderId" maxlength="4" inputmode="numeric" value="${escapeHtml(tk.orderId||'')}"></div>
+        </div>
+        <div class="field"><label>${t('lblTask')}</label><input type="text" id="editTitle" value="${escapeHtml(tk.title)}"></div>
+        <div class="field">
+          <label>${t('assignTo')}</label>
+          <div class="staff-picker">
+            ${staffList.map(s=>`<label class="chip-check ${tk.staff.includes(s.name)?'active':''}" style="border-left:4px solid ${s.color}"><input type="checkbox" class="editStaffChk" value="${escapeHtml(s.name)}" ${tk.staff.includes(s.name)?'checked':''}> ${escapeHtml(s.name)}</label>`).join('')}
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px;">
+          <button class="btn" id="saveEditBtn" type="button" style="flex:1;">${t('saveChanges')}</button>
+          <button class="btn ghost" id="cancelEditBtn" type="button" style="flex:1;">${t('cancelBtn')}</button>
+        </div>
+        <div class="toast" id="editToast"></div>
+      </div>
+      <div class="modal-history-side">
+        <h2 class="section-title" style="font-size:15px;">${t('historyTitle')}</h2>
+        <div id="historyListWrap">${loadingHistory ? `<p class="history-empty">${t('loadingText')}</p>` : renderHistoryList(history)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+function renderHistoryList(history){
+  if(!history || !history.length) return `<p class="history-empty">${t('noHistory')}</p>`;
+  return history.map(h=>{
+    const d = new Date(h.changed_at);
+    const dateStr = `${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${d.getFullYear()}`;
+    const timeStr = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    return `
+    <div class="history-entry">
+      <div class="h-meta">${dateStr} • ${timeStr} ${t('editedBy')(h.changed_by_name)}</div>
+      <div>${escapeHtml(h.summary)}</div>
+    </div>`;
+  }).join('');
+}
+function bindEditModalEvents(tk){
+  document.getElementById('modalCloseBtn').addEventListener('click', closeEditModal);
+  document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
+  document.getElementById('modalOverlay').addEventListener('click', (e)=>{ if(e.target.id==='modalOverlay') closeEditModal(); });
+  document.querySelectorAll('.editStaffChk').forEach(chk=>{
+    chk.addEventListener('change', ()=> chk.closest('.chip-check').classList.toggle('active', chk.checked));
+  });
+  document.getElementById('saveEditBtn').addEventListener('click', async ()=>{
+    const newDay = parseInt(document.getElementById('editDay').value, 10);
+    const newOrderId = document.getElementById('editOrderId').value.trim();
+    const newTitle = document.getElementById('editTitle').value.trim();
+    const newStaff = [...document.querySelectorAll('.editStaffChk:checked')].map(c=>c.value);
+    if(!newTitle || !/^\d{4}$/.test(newOrderId) || newStaff.length===0){
+      document.getElementById('editToast').textContent = t('assignErr');
+      return;
+    }
+    const changes = [];
+    if(newDay !== tk.day) changes.push(`${t('lblDay')}: ${dayLabel(tk.day)} → ${dayLabel(newDay)}`);
+    if(newTitle !== tk.title) changes.push(`${t('lblTask')}: "${tk.title}" → "${newTitle}"`);
+    if(newOrderId !== (tk.orderId||'')) changes.push(`${t('lblOrderId')}: ${tk.orderId||'-'} → ${newOrderId}`);
+    const oldStaffSorted = [...tk.staff].sort().join(', ');
+    const newStaffSorted = [...newStaff].sort().join(', ');
+    if(oldStaffSorted !== newStaffSorted) changes.push(`${t('assignTo')}: ${oldStaffSorted||'-'} → ${newStaffSorted}`);
+
+    const { error } = await sb.from('otms_tasks').update({
+      day: newDay, order_id: newOrderId, title: newTitle, staff: newStaff, updated_at: new Date().toISOString()
+    }).eq('id', tk.id);
+    if(error){ document.getElementById('editToast').textContent = error.message; return; }
+
+    if(changes.length){
+      await sb.from('otms_task_history').insert({
+        task_id: tk.id, changed_by: session.id, changed_by_name: session.display_name, summary: changes.join(' · ')
+      });
+    }
+    await loadTasks();
+    closeEditModal();
+    const mgBoard = document.getElementById('mg-board');
+    if(mgBoard){
+      mgBoard.innerHTML = `<div style="margin-bottom:14px;">${weekBadgeHtml(currentWeek.week_start, currentWeek.status)}</div>${renderBoard({tasks:tasksCache, weekStart:currentWeek.week_start, viewOnlyStatus:true, editableByManager:true})}`;
+      bindManagerBoardCards();
+    }
+  });
+}
+
+/* ================= BOOT ================= */
+(async function boot(){
+  loadLangLocal();
+  const { data: { session: authSession } } = await sb.auth.getSession();
+  if(authSession && authSession.user){
+    await establishSession(authSession.user);
+  } else {
+    render();
+  }
+  sb.auth.onAuthStateChange((event)=>{
+    if(event === 'SIGNED_OUT'){ session = null; mustChangePassword=false; if(realtimeChannel){ sb.removeChannel(realtimeChannel); realtimeChannel=null; } render(); }
+  });
+})();
+</script>
+</body>
+</html>
